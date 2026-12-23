@@ -163,10 +163,7 @@ export function createShell(stage, wm) {
         links.appendChild(a);
         const it = h('button', 'kz-ex-item'); it.type = 'button'; it.setAttribute('role', 'option'); it.dataset.id = g.id;
         it.append(ctx.icon(g.id, 40), h('span', 'kz-ex-label', g.name));
-        it.addEventListener('click', () => { sel = g.id; view.querySelectorAll('.kz-ex-item').forEach((x) => x.classList.toggle('sel', x === it)); status(); });
-        it.addEventListener('dblclick', () => ctx.openApp(g.id));
-        it.addEventListener('keydown', (e) => { if (e.key === 'Enter') ctx.openApp(g.id); });
-        if (mobile) it.addEventListener('click', () => { if (it.dataset.armed) ctx.openApp(g.id); it.dataset.armed = '1'; });
+        it.addEventListener('click', () => ctx.openApp(g.id));
         view.appendChild(it);
       });
       [['projects', 'My Projects'], ['music', 'My Music'], ['recycle', 'Recycle Bin']].forEach(([id, n]) => {

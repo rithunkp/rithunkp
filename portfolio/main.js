@@ -9,7 +9,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as W from './world.js';
-import { makeWallpaper } from './lib/wallpapers.js';
+import { makeWallpaper, WALLPAPERS } from './lib/wallpapers.js';
 import * as S from './sprites.js';
 import { voxFor, iconImg, spriteURL } from './lib/icons.js';
 import * as Sound from './lib/sound.js';
@@ -88,6 +88,7 @@ scene.fog = new THREE.Fog(W.preTone('#bcd6ef', EXPOSURE), 5200, 52000);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(W.makeEnvScene(), 0.03).texture;
+pmrem.dispose();
 scene.environmentIntensity = params.has('noamb') ? 0 : Number(params.get('env') || 0.16);
 
 // one light rig: warm sun + cool sky fill
@@ -142,6 +143,7 @@ scene.add(terrain);
 const GRASS_COUNT = SHOT ? 460000 : PHONE ? Math.round(260000 * Math.min(1, (VW / VH) / 1.6)) : 260000;
 const grass = W.makeGrass({ count: GRASS_COUNT, camZ: D, uniforms: grassU, halfFov: Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * VW / VH * 1.06 });
 scene.add(grass);
+const grassColorCache = W.makeGrassColorCache(renderer, grass, grassU);
 
 // ------------------------------------------------------------------ voxel helpers
 const voxGeo = new RoundedBoxGeometry(1, 1, 1, 2, 0.06);
@@ -287,7 +289,7 @@ ICONS.forEach((ic, i) => {
   el.textContent = ic.label;
   el.tabIndex = 0;
   el.setAttribute('role', 'button');
-  el.setAttribute('aria-label', `${ic.label} (double-click or press Enter to open)`);
+  el.setAttribute('aria-label', `${ic.label} (click or press Enter to open)`);
   el.dataset.icon = String(i);
   const lo = new CSS3DObject(el);
   const k = Math.pow(ic.L / D, 0.88);
@@ -338,7 +340,9 @@ fxRenderer.shadowMap.type = THREE.PCFShadowMap;
 fxRenderer.shadowMap.autoUpdate = false;
 fxRenderer.autoClear = false;
 const fxScene = new THREE.Scene();
-fxScene.environment = new THREE.PMREMGenerator(fxRenderer).fromScene(W.makeEnvScene(), 0.03).texture;
+const fxPmrem = new THREE.PMREMGenerator(fxRenderer);
+fxScene.environment = fxPmrem.fromScene(W.makeEnvScene(), 0.03).texture;
+fxPmrem.dispose();
 const FX_ENV_SLAB = 0.16, FX_HEMI_SLAB = 0.16, FX_ENV_CURSOR = 0.18, FX_HEMI_CURSOR = 0.20; // slabs match the world rig
 fxScene.environmentIntensity = FX_ENV_CURSOR;
 const DLG_POS = screenToPlaneZ(800 * KX, 452 * KY, 0).round();
@@ -512,6 +516,7 @@ function render(skipWorld) {
     sky.position.copy(camera.position);
     renderer.info.reset();
     if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; shadowRenders++; }
+    if (grass.visible && grassColorCache) grassColorCache.refresh();
     composer.render();
   }
   if (cssDirty) { cssDirty = false; labelRenderer.render(labelScene, camera); cssRenderer.render(cssScene, camera); }
@@ -522,7 +527,7 @@ function renderOnce() { update(T_SHOT + (performance.now() - t0) / 1000); markFx
 // ------------------------------------------------------------------ pointer: 3D cursor, parallax, icon hover / select / open
 const ptr = { x: -1, y: -1, nx: 0, ny: 0, has: false, t: 0, moved: false, overUI: true, inside: false, touch: IS_TOUCH, down: null };
 stage.pointer = ptr;
-const UI_SEL = '.kz-win, #taskbar, .kz-menu, .kz-popup, .kz-balloon, .kz-screen, .kz-tip';
+const UI_SEL = '.kz-win, #lite-switch, #taskbar, .kz-menu, .kz-popup, .kz-balloon, .kz-screen, .kz-tip';
 let holdCount = 0;          // > 0 while a window is being dragged/resized (camera eases to rest)
 function setHold(on) { holdCount = Math.max(0, holdCount + (on ? 1 : -1)); }
 function setCursorVisible(on) {
@@ -573,28 +578,20 @@ function openIcon(o) {
   Sound.play('click');
   handlers.openIcon && handlers.openIcon(o.app, iconFrom(o.app));
 }
-let lastDown = { o: null, t: 0 };
-let longPress = 0;
+let pressedIcon = null, longPress = 0, longPressHandled = false;
 function onDesktopDown(e) {
-  if (e.button !== 0 && e.pointerType === 'mouse') return;
+  if (e.button !== 0) return;
   const lbl = e.target.closest && e.target.closest('.label[data-icon]');
   const o = lbl ? iconObjs[Number(lbl.dataset.icon)] : pickIcon(e.clientX, e.clientY);
   handlers.desktopClick && handlers.desktopClick(e);
-  const now = performance.now();
-  const touch = e.pointerType === 'touch';
-  if (o) {
-    const again = lastDown.o === o && (touch ? o.sel : now - lastDown.t < 480);
-    if (again) { lastDown = { o: null, t: 0 }; openIcon(o); return; }
-    selectIcon(o);
-    lastDown = { o, t: now };
-  } else {
-    selectIcon(null);
-    lastDown = { o: null, t: 0 };
-  }
-  if (touch) {
-    clearTimeout(longPress);
+  pressedIcon = o;
+  longPressHandled = false;
+  selectIcon(o || null);
+  clearTimeout(longPress);
+  if (e.pointerType === 'touch') {
     const x = e.clientX, y = e.clientY;
     longPress = setTimeout(() => {
+      longPressHandled = true;
       if (o) handlers.iconMenu && handlers.iconMenu(o.app, x, y, () => openIcon(o));
       else handlers.desktopMenu && handlers.desktopMenu(x, y);
     }, 560);
@@ -602,8 +599,15 @@ function onDesktopDown(e) {
 }
 function isDesktopTarget(t) { return t && !(t.closest && t.closest(UI_SEL)); }
 addEventListener('pointerdown', (e) => { if (isDesktopTarget(e.target)) onDesktopDown(e); });
+// Open after release so the click cannot land on the newly opened window.
+addEventListener('click', (e) => {
+  const o = pressedIcon;
+  pressedIcon = null;
+  if (o && !longPressHandled && isDesktopTarget(e.target)) openIcon(o);
+  longPressHandled = false;
+});
 addEventListener('pointerup', () => clearTimeout(longPress));
-addEventListener('pointercancel', () => clearTimeout(longPress));
+addEventListener('pointercancel', () => { clearTimeout(longPress); pressedIcon = null; });
 addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') clearTimeout(longPress); }, { passive: true });
 addEventListener('contextmenu', (e) => {
   if (!isDesktopTarget(e.target)) return;
@@ -756,11 +760,14 @@ const TOD = {
     stars: 1, disc: [0.95, '#eef2ff', '#6f8fd8', 5200, 0.16], fx: ['#bccbff', 3.2],
   }),
 };
+const liteSwitch = document.getElementById('lite-switch');
 let wallpaper = 'hill', wallpaperTexture = null;
 function getWallpaper() { return wallpaper; }
 function setWallpaper(id, { remember = true } = {}) {
-  if (!['studio','atlas','hill'].includes(id)) id = 'hill';
+  if (!WALLPAPERS.some(w => w.id === id)) id = 'hill';
   wallpaper = id;
+  liteSwitch.hidden = id !== 'hill' && id !== 'atlas';
+  liteSwitch.querySelector('span').textContent = id === 'atlas' ? 'Restore Classic Wallpaper' : 'Laggy? Change to LITE Wallpaper';
   const landscape = id === 'hill';
   sky.visible = terrain.visible = grass.visible = landscape;
   clouds.forEach(c => { c.visible = landscape; });
@@ -775,7 +782,9 @@ function setWallpaper(id, { remember = true } = {}) {
   }
   if (remember) { try { localStorage.setItem('itzrick.wallpaper', id); } catch (_) {} }
   markFx(); markShadow(); markCss();
+  document.dispatchEvent(new CustomEvent('itzrick:wallpaper'));
 }
+liteSwitch.addEventListener('click', () => { Sound.play('click'); setWallpaper(wallpaper === 'atlas' ? 'hill' : 'atlas'); });
 const _v = new THREE.Vector3();
 function applyState(st) {
   sun.color.copy(st.sunColor); sun.intensity = st.sunI;
@@ -892,41 +901,19 @@ if (FPS) {
   document.body.appendChild(stats.el);
 }
 let adaptT = 0;
-// Slower machines: if frames stay slow, step the 3D resolution down (the windows, text and icons are DOM and stay
-// sharp), drop optional visual effects, and draw the hill at half rate while nobody is moving the pointer.
-// A machine that keeps up never takes a step, so it looks exactly as before. The grass itself is never touched.
-const LADDER = [1, 0.85, 0.72];
-let slowLevel = 0;
-// How long one frame of the hill really takes on this graphics card (waits for the card to finish). Slow frames alone do
-// not prove a slow card: a browser in low-power mode, or a window in the background, also ticks slowly.
-function gpuCost() {
-  const gl = renderer.getContext(), t = performance.now(), px = new Uint8Array(4);
-  composer.render(); gl.finish(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-  return performance.now() - t;
-}
+// Diagnostics are opt-in. Avoid synchronous GPU readbacks and automatic
+// resolution changes during normal use.
 function trackFrame(now, dt) {
-  stats.win.push(dt); if (stats.win.length > 120) stats.win.shift();
-  adaptT += dt;
-  if (!SHOT && slowLevel < 4 && adaptT > 3000 && stats.win.length >= 120) {
-    const avg = stats.win.reduce((a, b) => a + b, 0) / stats.win.length;
-    // slow on average AND hardly ever on time (a throttled tab still has bursts of on-time frames) AND the card itself is slow
-    const onTime = stats.win.filter((d) => d < 20).length / stats.win.length;
-    if (avg > 21) {
-      stats.cost = onTime < 0.25 ? Math.min(gpuCost(), gpuCost()) : 0;
-      if (stats.cost > 17) {
-        const next = LADDER.find((d) => d < DPR - 0.01);
-        if (next) setDPR(next);
-        slowLevel++; stats.dropped = true;
-        document.documentElement.classList.add('kz-lite');
-      }
-      stats.win.length = 0; adaptT = 0;      // look again in a few seconds either way
-    }
-  }
-  if (stats.el && now - stats.lastShow > 500) {
+  if (!FPS) return;
+  stats.win.push(dt);
+  if (stats.win.length > 120) stats.win.shift();
+  if (now - stats.lastShow > 500) {
     const n = stats.win.length, avg = n ? stats.win.reduce((a, b) => a + b, 0) / n : 0;
-    const sorted = stats.win.slice().sort((a, b) => a - b), p95 = n ? sorted[Math.floor(n * 0.95)] : 0;
-    const secs = (now - stats.lastShow) / 1000;
-    stats.el.textContent = `${(1000 / Math.max(avg, 0.001)).toFixed(0)} fps · ${avg.toFixed(1)} ms (p95 ${p95.toFixed(1)})\nDPR ${DPR}${stats.dropped ? ' (adaptive)' : ''} · draws ${renderer.info.render.calls} · tris ${(renderer.info.render.triangles / 1e6).toFixed(2)}M\nshadow ${((shadowRenders - stats.sh0) / secs).toFixed(0)}/s · fx ${((fxRenders - stats.fx0) / secs).toFixed(0)}/s · grass ${GRASS_COUNT}`;
+    const sorted = stats.win.slice().sort((a, b) => a - b), p95 = n ? sorted[Math.min(n - 1, Math.floor(n * 0.95))] : 0;
+    const secs = Math.max(0.001, (now - stats.lastShow) / 1000);
+    stats.el.textContent = Math.round(1000 / Math.max(avg, 0.001)) + ' fps · ' + avg.toFixed(1) + ' ms (p95 ' + p95.toFixed(1) + ')\n' +
+      'DPR ' + DPR + ' · draws ' + renderer.info.render.calls + ' · tris ' + (renderer.info.render.triangles / 1e6).toFixed(2) + 'M\n' +
+      'shadow ' + ((shadowRenders - stats.sh0) / secs).toFixed(0) + '/s · fx ' + ((fxRenders - stats.fx0) / secs).toFixed(0) + '/s · grass ' + GRASS_COUNT;
     stats.sh0 = shadowRenders; stats.fx0 = fxRenders; stats.lastShow = now;
   }
   window.__kzStats = stats;
@@ -983,7 +970,7 @@ function loop(now) {
   //    pointer has been still for two seconds
   if (now - mediaCheck > 500) { mediaCheck = now; mediaOn = false; for (const v of document.getElementsByTagName('video')) if (!v.paused && !v.ended) { mediaOn = true; break; } }
   const covered = !camMoving && !todFrom && wm.coversDesktop();
-  const eco = (slowLevel > 0 || mediaOn) && !camMoving && !todFrom && now - ptr.t > 2000;
+  const eco = mediaOn && !camMoving && !todFrom && now - ptr.t > 2000;
   halfTick = !halfTick;
   render(covered || (eco && halfTick));
 }
@@ -1011,7 +998,7 @@ async function start() {
   cursor.visible = false; cursorProxy.visible = false;
   cursor.position.copy(CUR_HERO); cursorProxy.position.copy(CUR_HERO);
   let savedWallpaper = 'hill';
-  try { savedWallpaper = localStorage.getItem('itzrick.wallpaper') || 'hill'; } catch (_) {}
+  try { savedWallpaper = localStorage.getItem('itzrick.wallpaper') || savedWallpaper; } catch (_) {}
   setWallpaper(savedWallpaper, { remember: false });
   setTimeOfDay(initialTimeOfDay(), { instant: true, remember: false });
   renderOnce();

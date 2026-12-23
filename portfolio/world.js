@@ -383,3 +383,62 @@ export function makeGrass({ count, camZ, uniforms, seed = 7, halfFov = 0.75 }) {
   mesh.frustumCulled = false;
   return mesh;
 }
+
+
+// Cache the per-blade procedural colour on the GPU. Every vertex in an
+// instance uses the same colour, so evaluate the original noise once per blade.
+// Keep the original vertex shader on devices without float render targets.
+export function makeGrassColorCache(renderer, grass, uniforms) {
+  if (!renderer.extensions.has('EXT_color_buffer_float')) return null;
+  const width = 512, height = Math.ceil(grass.count / width);
+  if (height > renderer.capabilities.maxTextureSize || width > renderer.capabilities.maxTextureSize) return null;
+  const positions = new Float32Array(width * height * 4);
+  const matrices = grass.instanceMatrix.array;
+  for (let i = 0; i < grass.count; i++) {
+    positions[i * 4] = matrices[i * 16 + 12];
+    positions[i * 4 + 1] = matrices[i * 16 + 14];
+  }
+  const source = new THREE.DataTexture(positions, width, height, THREE.RGBAFormat, THREE.FloatType);
+  source.minFilter = source.magFilter = THREE.NearestFilter;
+  source.needsUpdate = true;
+  const target = new THREE.WebGLRenderTarget(width, height, {
+    type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
+    depthBuffer: false, stencilBuffer: false, generateMipmaps: false,
+  });
+  const material = new THREE.ShaderMaterial({
+    uniforms: { ...uniforms, uPositions: { value: source } },
+    depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: NOISE_GLSL + ' uniform sampler2D uPositions; void main() {' +
+      ' vec2 p = texelFetch(uPositions, ivec2(gl_FragCoord.xy), 0).xy;' +
+      ' gl_FragColor = vec4(kz_grass(p), 1.0); }',
+  });
+  const cacheScene = new THREE.Scene();
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  quad.frustumCulled = false;
+  cacheScene.add(quad);
+  const cacheCamera = new THREE.Camera();
+  const originalCompile = grass.material.onBeforeCompile;
+  grass.material.onBeforeCompile = (shader, renderer) => {
+    originalCompile(shader, renderer);
+    shader.uniforms.uKzGrassCache = { value: target.texture };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uKzGrassCache;')
+      .replace('kz_grass(kzI.xz)', 'texelFetch(uKzGrassCache, ivec2(gl_InstanceID % 512, gl_InstanceID / 512), 0).rgb');
+  };
+  const keys = ['uG1', 'uG2', 'uG3', 'uG4'];
+  const previous = keys.map(k => uniforms[k].value.clone());
+  let ready = false;
+  renderer.domElement.addEventListener('webglcontextrestored', () => { ready = false; });
+  return {
+    refresh() {
+      if (ready && keys.every((k, i) => previous[i].equals(uniforms[k].value))) return;
+      const oldTarget = renderer.getRenderTarget();
+      renderer.setRenderTarget(target);
+      renderer.render(cacheScene, cacheCamera);
+      renderer.setRenderTarget(oldTarget);
+      keys.forEach((k, i) => previous[i].copy(uniforms[k].value));
+      ready = true;
+    },
+  };
+}

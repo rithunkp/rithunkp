@@ -59,7 +59,7 @@ export default {
         { label: '&Folder Options...', action: () => msgbox(root, { title: 'Folder Options', icon: 'info32', text: 'Everything in this folder is already arranged just right.' }) },
       ] },
       { label: '&Help', items: [
-        { label: '&About My Projects', action: () => msgbox(root, { title: 'About My Projects', icon: 'info32', text: 'Double-click a project to open it.\nPages open in ITZRICK Explorer, videos and pictures in Media Player.' }) },
+        { label: '&About My Projects', action: () => msgbox(root, { title: 'About My Projects', icon: 'info32', text: 'Click a project to open it.\nPages open in ITZRICK Explorer, videos and pictures in Media Player.' }) },
       ] },
     ]);
     const tools = toolbar([
@@ -202,7 +202,7 @@ export default {
         body.append(
           h('b', { class: 'pj-d-title', text: loc || 'My Projects' }),
           h('span', { class: 'pj-d-line', text: loaded ? `${n} ${plural(n, 'project', 'projects')}` : 'Loading...' }),
-          h('p', { class: 'pj-d-desc', text: 'Select a project to see its details. Double-click to open it.' }));
+          h('p', { class: 'pj-d-desc', text: 'Click a project to open it.' }));
       }
       boxDetails.setBody(body);
     }
@@ -221,17 +221,11 @@ export default {
     }
     function openSel() { const p = sel(); if (p) { ctx.sound && ctx.sound('open'); openProject(ctx, p); } }
 
-    let lastTap = { id: null, t: 0 };
     bag.on(main, 'click', (e) => {
       const it = e.target.closest('.pj-item');
       if (!it) { if (e.target === main || e.target.classList.contains('pj-tiles')) select(null, false); return; }
-      const id = it.dataset.id;
-      // touch: a second tap on the selected item opens it
-      if (ctx.isMobile && selId === id && performance.now() - lastTap.t > 250) { select(id, false); openSel(); return; }
-      lastTap = { id, t: performance.now() };
-      select(id, false);
+      select(it.dataset.id, false); openSel();
     });
-    bag.on(main, 'dblclick', (e) => { const it = e.target.closest('.pj-item'); if (it) { select(it.dataset.id, false); openSel(); } });
     bag.on(main, 'keydown', (e) => {
       const items = [...main.querySelectorAll('.pj-item')];
       if (!items.length) return;

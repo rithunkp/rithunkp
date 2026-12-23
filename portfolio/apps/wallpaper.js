@@ -10,14 +10,21 @@ export default {
       const current=ctx.getWallpaper();
       grid.replaceChildren();
       for(const w of WALLPAPERS){
-        const b=button('',()=>{ctx.setWallpaper(w.id);draw();},'wallpaper-card'+(current===w.id?' selected':''));
+        const b=button('',()=>ctx.setWallpaper(w.id),'wallpaper-card'+(current===w.id?' selected':''));
         const swatch=h('span',{class:'wallpaper-swatch '+w.id});
-        if(w.id==='atlas')swatch.style.backgroundImage='url('+makeWallpaper('atlas').toDataURL('image/png')+')';
+        if(w.id!=='hill') {
+          const preview=document.createElement('canvas');preview.width=240;preview.height=135;
+          preview.getContext('2d').drawImage(makeWallpaper(w.id),0,0,240,135);
+          preview.style.cssText='display:block;width:100%;height:100%';swatch.append(preview);
+        }
         b.append(swatch,h('strong',{text:w.name}),h('small',{text:w.description}));
         b.setAttribute('aria-pressed',String(current===w.id));grid.append(b);
       }
       status.textContent='Active wallpaper · '+(WALLPAPERS.find(w=>w.id===current)?.name||current)+' · saved on this browser';
     }
-    draw();return ui;
+    document.addEventListener('itzrick:wallpaper',draw);
+    draw();
+    return {...ui,unmount(){document.removeEventListener('itzrick:wallpaper',draw);ui.unmount();}};
+
   }
 };

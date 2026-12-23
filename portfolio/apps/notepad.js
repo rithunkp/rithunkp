@@ -6,7 +6,7 @@ ${'='.repeat(`Welcome to ITZRICK XP`.length)}
 
 Hi, I'm ${name} ("${nick}"), a computer science and AI student based in India.
 
-If you're here to hire, double-click any of these on the desktop:
+If you're here to hire, click any of these on the desktop:
 
   My Résume     my full CV, ready to print or save
   My Projects   AI, machine learning and software projects

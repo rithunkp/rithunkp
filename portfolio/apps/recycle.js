@@ -73,7 +73,7 @@ export default {
         { label: '&Details', checked: () => view === 'list', action: () => setView('list') },
       ] },
       { label: '&Help', items: [
-        { label: '&About Recycle Bin', action: () => msgbox(root, { title: 'Recycle Bin', icon: 'info32', text: 'Things that didn\'t make the cut.\nDouble-click a file to have a look.' }) },
+        { label: '&About Recycle Bin', action: () => msgbox(root, { title: 'Recycle Bin', icon: 'info32', text: 'Things that didn\'t make the cut.\nClick a file to have a look.' }) },
       ] },
     ]);
     const tools = toolbar([
@@ -167,15 +167,11 @@ export default {
       msgbox(root, { title: 'Recycle Bin', icon: 'info32', text: 'These files have been through enough.\nThey\'re staying in the bin.' });
     }
 
-    let lastTap = 0;
     bag.on(main, 'click', (e) => {
       const it = e.target.closest('.rb-item');
       if (!it) { select(null); return; }
-      if (ctx.isMobile && selName === it.dataset.name && performance.now() - lastTap > 250) { openSel(); return; }
-      lastTap = performance.now();
-      select(it.dataset.name);
+      select(it.dataset.name); openSel();
     });
-    bag.on(main, 'dblclick', (e) => { const it = e.target.closest('.rb-item'); if (it) { select(it.dataset.name); openSel(); } });
     bag.on(main, 'contextmenu', (e) => {
       e.preventDefault();
       const it = e.target.closest('.rb-item');
