@@ -1,0 +1,9 @@
+/* Original PDF viewer */
+.app-resume{display:flex;flex-direction:column;min-height:0}
+.rs-pdf-scroll{position:relative;flex:1;min-height:0;overflow:auto;background:#777;padding:16px;outline:none}
+.rs-pdf-scroll:focus-visible{outline:2px solid #e9b56d;outline-offset:-2px}
+.rs-pdf-page{position:relative;width:max-content;margin:0 auto 16px;background:white;box-shadow:1px 2px 7px #29292999}
+.rs-pdf-page canvas{display:block}
+.rs-pdf-link{position:absolute;display:block}
+.rs-pdf-link:focus-visible,.rs-pdf-link:hover{outline:2px solid #3867ad;background:#3867ad18}
+.rs-pdf-message{color:white;font:14px Tahoma,Arial,sans-serif}

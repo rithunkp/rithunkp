@@ -1,0 +1,32 @@
+.studio-app{display:flex!important;flex-direction:column;height:100%;min-height:0;background:#f5efe4;color:#352b24;font:13px/1.45 Tahoma,Arial,sans-serif}
+.studio-head{display:flex;align-items:center;gap:14px;padding:15px 19px;background:linear-gradient(115deg,#39291f,#65452e 70%,#805435);color:#fff1dc;border-bottom:3px solid #bc824b;flex:none}
+.studio-code{display:grid;place-items:center;min-width:42px;height:42px;border:1px solid #d6a56c;border-radius:5px;font:bold 13px Consolas,monospace;color:#ffda9f;background:#302219;box-shadow:inset 0 0 0 3px #523a28}
+.studio-kicker{font:bold 10px/1.4 Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#86562e}
+.studio-head .studio-kicker{color:#edc191}
+.studio-head h1{font:bold 21px/1.15 Tahoma,Arial,sans-serif;margin:2px 0;color:#fff5e6}
+.studio-head p{margin:2px 0 0;color:#e8cfb4;font-size:12px}
+.studio-body{padding:16px;overflow:auto;flex:1;min-height:0}
+.studio-body p{margin:5px 0 10px}
+.studio-muted{color:#6d5d50;font-size:12px}
+.studio-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.studio-input{flex:1;min-width:110px}
+.studio-section,.vault-detail,.system-panel>section{border:1px solid #ccb79d;background:#fffaf0;padding:12px;margin-bottom:10px;border-radius:4px}
+.studio-section h2,.system-panel h2{font:bold 15px Tahoma,Arial,sans-serif;margin:0 0 7px;color:#614024}
+.repo-layout{display:grid;grid-template-columns:minmax(110px, .8fr) minmax(0,1.5fr);gap:10px;align-items:start}
+.repo-list{max-height:290px;overflow:auto;border:1px solid #c6b399;background:#fffaf1;padding:3px}
+.repo-item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px;color:#3d3026;cursor:pointer;overflow-wrap:anywhere}
+.repo-item.selected,.vault-card.selected,.wallpaper-card.selected{background:#f0d9b7;border-color:#9c622e;color:#3e2918}
+.repo-detail{min-width:0;overflow-wrap:anywhere}
+.studio-link{color:#754015;text-decoration:underline;font-weight:bold}
+.vault-grid,.wallpaper-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:12px}
+.vault-card,.wallpaper-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:10px;border:1px solid #c6b399;border-radius:4px;background:#fff9ed;color:#362a20;cursor:pointer}
+.vault-medal{color:#91561f;font-size:21px;line-height:1}
+.wallpaper-swatch{display:block;width:100%;aspect-ratio:16/9;border:1px solid #89705a;border-radius:2px;background:repeating-linear-gradient(0deg,#ffffff15 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,#ffffff15 0 1px,transparent 1px 12px),linear-gradient(135deg,#835735,#28201b)}
+.wallpaper-swatch.hill{background:radial-gradient(ellipse at 20% 23%,#fff 0 10%,transparent 15%),linear-gradient(165deg,#5298e4 0 57%,#679c35 58%,#386920)}
+.wallpaper-card small{color:#625345}
+.studio-app .is-active{font-weight:bold}
+.studio-app :focus-visible{outline:2px solid #84501e;outline-offset:2px}
+@media(max-width:420px){.studio-body{padding:10px}.repo-layout{grid-template-columns:1fr}.repo-list{max-height:125px}.studio-head{padding:10px}.studio-head h1{font-size:17px}}
+
+.wallpaper-swatch.atlas{background-color:#20353e;background-size:cover;background-position:center}
+.vault-caption{color:#5c4c3d;font-size:12px;line-height:1.4}

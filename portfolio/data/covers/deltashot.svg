@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+<defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#39241b"/><stop offset="1" stop-color="#85563b"/></linearGradient>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#f5dfbf" stroke-opacity=".12"/></pattern></defs>
+<rect width="480" height="300" fill="url(#b)"/><rect width="480" height="216" fill="url(#grid)"/>
+
+<g stroke="#e5bc88" stroke-width="3" stroke-linejoin="round">
+<rect x="35" y="38" width="160" height="123" rx="7" fill="#3e3028"/><rect x="285" y="38" width="160" height="123" rx="7" fill="#3e3028"/>
+<path d="M35 59h160 M285 59h160" fill="none"/>
+<path d="M53 140l37-40 26 24 26-34 35 50 M303 140l37-40 26 24 26-34 35 50" fill="none"/>
+<rect x="372" y="77" width="49" height="51" rx="3" fill="#d28a4a" fill-opacity=".4" stroke="#ffd091" stroke-dasharray="5 4"/>
+<path d="M209 99h62m-13-12 13 12-13 12" fill="none"/>
+</g>
+
+<rect y="216" width="480" height="84" fill="#39241b"/>
+<text x="20" y="246" fill="#f0d2a0" font-family="monospace" font-size="12">RITHUN / VISUAL DIFF</text>
+<text x="20" y="278" fill="#fff0d7" font-family="sans-serif" font-weight="bold" font-size="23">DeltaShot</text></svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+<defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#283735"/><stop offset="1" stop-color="#526b58"/></linearGradient>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#f5dfbf" stroke-opacity=".12"/></pattern></defs>
+<rect width="480" height="300" fill="url(#b)"/><rect width="480" height="216" fill="url(#grid)"/>
+
+<g fill="none" stroke="#a8c4a3" stroke-width="3" opacity=".8">
+<path d="M32 52l82 19 67-40 68 40 71-34 125 33 M35 115l79 18 67-40 68 40 71-34 122 34 M35 173l79 18 67-40 68 40 71-34 122 34 M77 39l-9 140 M140 56l-9 116 M201 42l-9 126 M270 58l-9 120 M351 46l-9 124 M411 57l-9 126"/>
+</g>
+<path d="M241 143c-9-18-29-32-29-56a29 29 0 0 1 58 0c0 24-20 38-29 56z" fill="#d79859" stroke="#ffe0a7" stroke-width="3"/><circle cx="241" cy="87" r="10" fill="#485747"/>
+
+<rect y="216" width="480" height="84" fill="#283735"/>
+<text x="20" y="246" fill="#f0d2a0" font-family="monospace" font-size="12">RITHUN / CIVIC ROUTING</text>
+<text x="20" y="278" fill="#fff0d7" font-family="sans-serif" font-weight="bold" font-size="23">Urban Complaint ML</text></svg>

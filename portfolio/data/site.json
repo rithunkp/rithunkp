@@ -1,0 +1,105 @@
+{
+  "settings": {
+    "displayName": "Rithun K P",
+    "nickname": "Rithun",
+    "role": "Artificial Intelligence · Computer Science · Software Engineering",
+    "location": "India",
+    "about": "Computer science and artificial intelligence student with a strong academic record and an interest in emerging technologies. I build practical systems around machine learning, intelligent agents and software engineering. Contact: +91 9746034448",
+    "contactEmail": "rithunpriyesh@gmail.com",
+    "linkedin": "https://linkedin.com/in/rithun-kp",
+    "resumePdfUrl": "",
+    "spotifyPlaylist": "https://open.spotify.com/playlist/7DfCdqOA56A0q7TZrtiNNM",
+    "featured": "",
+    "guestbookAuto": false
+  },
+  "projects": [
+    {
+      "id": "downtime-arbiter",
+      "title": "Downtime Arbiter",
+      "category": "AI & Systems",
+      "year": "",
+      "description": "A multi-agent system that schedules industrial machine downtime by negotiating production and maintenance objectives.",
+      "url": "/data/projects/downtime-arbiter.html",
+      "type": "page",
+      "cover": "/data/covers/downtime-arbiter.svg",
+      "visible": true
+    },
+    {
+      "id": "openadapt",
+      "title": "OpenAdapt",
+      "category": "AI & Systems",
+      "year": "",
+      "description": "An adaptive training system that generates and validates incident-triage environments for language-model agents.",
+      "url": "/data/projects/openadapt.html",
+      "type": "page",
+      "cover": "/data/covers/openadapt.svg",
+      "visible": true
+    },
+    {
+      "id": "deltashot",
+      "title": "DeltaShot",
+      "category": "AI & Systems",
+      "year": "",
+      "description": "A reference-conditioned neural codec for screenshot sequences, designed to reduce redundant bitrate in visual regression storage.",
+      "url": "/data/projects/deltashot.html",
+      "type": "page",
+      "cover": "/data/covers/deltashot.svg",
+      "visible": true
+    },
+    {
+      "id": "recall",
+      "title": "Recall",
+      "category": "AI & Systems",
+      "year": "",
+      "description": "A multi-agent perception prototype that decides which camera frames are worth remembering.",
+      "url": "/data/projects/recall.html",
+      "type": "page",
+      "cover": "/data/covers/recall.svg",
+      "visible": true
+    },
+    {
+      "id": "github-codebase-rag-assistant",
+      "title": "GitHub Codebase RAG Assistant",
+      "category": "AI & Systems",
+      "year": "",
+      "description": "An assistant that answers questions about a GitHub repository using its indexed source code.",
+      "url": "/data/projects/github-codebase-rag-assistant.html",
+      "type": "page",
+      "cover": "/data/covers/github-codebase-rag-assistant.svg",
+      "visible": true
+    },
+    {
+      "id": "urban-complaint-ml",
+      "title": "Urban Complaint ML",
+      "category": "AI & Systems",
+      "year": "",
+      "description": "A municipal complaint analytics and resource planning prototype with a Kerala-focused interface.",
+      "url": "/data/projects/urban-complaint-ml.html",
+      "type": "page",
+      "cover": "/data/covers/urban-complaint-ml.svg",
+      "visible": true
+    },
+    {
+      "id": "campus-assistant",
+      "title": "Campus Assistant",
+      "category": "AI & Systems",
+      "year": "",
+      "description": "A gesture-controlled campus kiosk connected to classroom and faculty notification nodes.",
+      "url": "/data/projects/campus-assistant.html",
+      "type": "page",
+      "cover": "/data/covers/campus-assistant.svg",
+      "visible": true
+    },
+    {
+      "id": "swaram",
+      "title": "Swaram",
+      "category": "AI & Systems",
+      "year": "",
+      "description": "A multilingual voice campaign platform for event confirmations and follow-ups.",
+      "url": "/data/projects/swaram.html",
+      "type": "page",
+      "cover": "/data/covers/swaram.svg",
+      "visible": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+<defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#302319"/><stop offset="1" stop-color="#805332"/></linearGradient>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#f5dfbf" stroke-opacity=".12"/></pattern></defs>
+<rect width="480" height="300" fill="url(#b)"/><rect width="480" height="216" fill="url(#grid)"/>
+
+<g fill="none" stroke="#e4b97d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M40 55h52l12-20 16 42 14-26h42 M40 111h56l14-17 16 30 15-16h35"/>
+<path d="M188 55l38 40-38 17 M226 95h38 M280 42v130 M280 52h150 M280 105h150 M280 158h150"/>
+</g>
+<g fill="#edc78d"><rect x="296" y="39" width="66" height="25" rx="4"/><rect x="343" y="92" width="72" height="25" rx="4"/><rect x="302" y="145" width="44" height="25" rx="4"/><circle cx="226" cy="95" r="7"/></g>
+
+<rect y="216" width="480" height="84" fill="#302319"/>
+<text x="20" y="246" fill="#f0d2a0" font-family="monospace" font-size="12">RITHUN / SCHEDULING</text>
+<text x="20" y="278" fill="#fff0d7" font-family="sans-serif" font-weight="bold" font-size="23">Downtime Arbiter</text></svg>

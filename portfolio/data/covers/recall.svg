@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+<defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#233334"/><stop offset="1" stop-color="#456761"/></linearGradient>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#f5dfbf" stroke-opacity=".12"/></pattern></defs>
+<rect width="480" height="300" fill="url(#b)"/><rect width="480" height="216" fill="url(#grid)"/>
+
+<g stroke="#b6d4c3" stroke-width="3" fill="#304c49" stroke-linejoin="round">
+<rect x="40" y="49" width="104" height="110" rx="6"/><rect x="53" y="37" width="104" height="110" rx="6"/><rect x="66" y="25" width="104" height="110" rx="6"/>
+<path d="M79 102l24-29 18 19 17-28 20 38" fill="none"/>
+<path d="M181 80h45m-10-10 10 10-10 10" fill="none"/>
+<path d="M238 48h46l-15 33v33l-16 9V81z" fill="#61796a"/>
+<path d="M287 85h38m-10-10 10 10-10 10" fill="none"/>
+<ellipse cx="375" cy="52" rx="43" ry="14"/><path d="M332 52v66c0 19 86 19 86 0V52 M332 85c0 19 86 19 86 0" fill="none"/>
+</g>
+
+<rect y="216" width="480" height="84" fill="#233334"/>
+<text x="20" y="246" fill="#f0d2a0" font-family="monospace" font-size="12">RITHUN / MEMORY INDEX</text>
+<text x="20" y="278" fill="#fff0d7" font-family="sans-serif" font-weight="bold" font-size="23">Recall</text></svg>

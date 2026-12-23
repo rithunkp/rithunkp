@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+<defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#26313d"/><stop offset="1" stop-color="#526777"/></linearGradient>
+<pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#f5dfbf" stroke-opacity=".12"/></pattern></defs>
+<rect width="480" height="300" fill="url(#b)"/><rect width="480" height="216" fill="url(#grid)"/>
+
+<g fill="#7598a1" fill-opacity=".35" stroke="#a9c5c3" stroke-width="3" stroke-linejoin="round">
+<path d="M44 173v-28h72v-29h72V87h72V58h72V29h100v144z"/>
+</g>
+<path d="M75 138Q208 25 392 37" fill="none" stroke="#efd19b" stroke-width="3" stroke-dasharray="7 6"/>
+<g fill="#f3d29a" stroke="#344654" stroke-width="3"><circle cx="81" cy="144" r="8"/><circle cx="153" cy="115" r="8"/><circle cx="225" cy="86" r="8"/><circle cx="297" cy="57" r="8"/><circle cx="379" cy="29" r="8"/></g>
+
+<rect y="216" width="480" height="84" fill="#26313d"/>
+<text x="20" y="246" fill="#f0d2a0" font-family="monospace" font-size="12">RITHUN / ADAPTIVE LEARNING</text>
+<text x="20" y="278" fill="#fff0d7" font-family="sans-serif" font-weight="bold" font-size="23">OpenAdapt</text></svg>
