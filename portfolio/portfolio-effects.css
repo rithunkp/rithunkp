@@ -1,0 +1,100 @@
+/* Time-of-day colors for the desktop controls. */
+@property --bar-top { syntax: '<color>'; inherits: true; initial-value: #c58b45; }
+@property --bar-mid { syntax: '<color>'; inherits: true; initial-value: #975b28; }
+@property --bar-low { syntax: '<color>'; inherits: true; initial-value: #71421e; }
+@property --bar-edge { syntax: '<color>'; inherits: true; initial-value: #563217; }
+@property --tray-top { syntax: '<color>'; inherits: true; initial-value: #d49a51; }
+@property --tray-low { syntax: '<color>'; inherits: true; initial-value: #875022; }
+@property --bar-text { syntax: '<color>'; inherits: true; initial-value: #fff2d8; }
+@property --lite-top { syntax: '<color>'; inherits: true; initial-value: #493522; }
+@property --lite-low { syntax: '<color>'; inherits: true; initial-value: #2c2016; }
+@property --lite-edge { syntax: '<color>'; inherits: true; initial-value: #9a754b; }
+@property --lite-ink { syntax: '<color>'; inherits: true; initial-value: #ffebce; }
+html {
+  transition: --bar-top 1100ms ease, --bar-mid 1100ms ease, --bar-low 1100ms ease,
+    --bar-edge 1100ms ease, --tray-top 1100ms ease, --tray-low 1100ms ease,
+    --bar-text 800ms ease, --lite-top 1100ms ease, --lite-low 1100ms ease,
+    --lite-edge 1100ms ease, --lite-ink 800ms ease;
+}
+html[data-tod="day"] {
+  --bar-top:#c58b45; --bar-mid:#975b28; --bar-low:#71421e; --bar-edge:#563217;
+  --tray-top:#d49a51; --tray-low:#875022; --bar-text:#fff2d8;
+  --lite-top:#493522; --lite-low:#2c2016; --lite-edge:#9a754b; --lite-ink:#ffebce;
+}
+html[data-tod="sunset"] {
+  --bar-top:#d48862; --bar-mid:#a75242; --bar-low:#64394a; --bar-edge:#573449;
+  --tray-top:#e29867; --tray-low:#854653; --bar-text:#fff1d6;
+  --lite-top:#653b45; --lite-low:#412734; --lite-edge:#d38a67; --lite-ink:#ffe6c2;
+}
+html[data-tod="night"] {
+  --bar-top:#40598a; --bar-mid:#273b68; --bar-low:#172442; --bar-edge:#111c36;
+  --tray-top:#496799; --tray-low:#24365e; --bar-text:#e2ecff;
+  --lite-top:#293b61; --lite-low:#18243e; --lite-edge:#6684b8; --lite-ink:#e0eaff;
+}
+#taskbar {
+  background:linear-gradient(180deg,var(--bar-top,#c58b45),var(--bar-mid,#975b28) 30%,var(--bar-low,#71421e));
+  box-shadow:0 -1px 0 var(--bar-edge,#563217),0 -7px 18px #0004;
+  color:var(--bar-text,#fff);
+  transition:background 900ms ease,box-shadow 900ms ease,color 700ms ease;
+}
+#taskbar::before {background:linear-gradient(transparent,var(--bar-top,#c58b45));transition:background 900ms ease;}
+#start,#start.open,#start:active {
+  background:linear-gradient(180deg,var(--bar-top,#c58b45),var(--bar-mid,#975b28) 60%,var(--bar-low,#71421e));
+  box-shadow:inset 0 1px 0 #ffffff65,2px 0 5px var(--bar-edge,#563217);
+  transition:background 900ms ease,box-shadow 900ms ease,color 700ms ease;
+}
+.task,.task:hover:not(.active) {
+  background:linear-gradient(180deg,var(--bar-top,#c58b45),var(--bar-mid,#975b28));
+  border-color:var(--bar-edge,#563217);color:var(--bar-text,#fff);
+  transition:background 900ms ease,border-color 900ms ease,color 700ms ease;
+}
+.task.active {background:linear-gradient(var(--bar-low,#71421e),var(--bar-mid,#975b28));border-color:var(--bar-edge,#563217);transition:background 900ms ease,border-color 900ms ease,color 700ms ease;}
+.tray {background:linear-gradient(var(--tray-top,#d49a51),var(--bar-mid,#975b28) 55%,var(--tray-low,#875022));
+  border-color:var(--bar-edge,#563217);color:var(--bar-text,#fff);box-shadow:inset 1px 0 0 #ffffff40,inset 0 1px 0 #ffffff35;
+  transition:background 900ms ease,border-color 900ms ease,color 700ms ease;}
+#lite-switch,#dune-audio-toggle {background:linear-gradient(var(--lite-top,#493522),var(--lite-low,#2c2016));
+  border-color:var(--lite-edge,#9a754b);color:var(--lite-ink,#ffebce);box-shadow:inset 0 1px 0 #ffffff40,0 2px 5px #0005;}
+#lite-switch:hover,#dune-audio-toggle:hover {filter:brightness(1.18);}
+#lite-switch:focus-visible,#dune-audio-toggle:focus-visible {outline-color:var(--lite-ink,#ffebce);}
+
+/* The desert effects are decorative and never intercept desktop input. */
+#dune-effects {position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
+#dune-effects[hidden] {display:none;}
+#dune-effects .sand-drift {
+  position:absolute;inset:-15%;opacity:.16;
+  background-image:radial-gradient(ellipse at center,#ffe2a080 0 1px,transparent 2px),
+    radial-gradient(ellipse at center,#ffd18a65 0 1px,transparent 2px);
+  background-size:83px 39px,137px 71px;background-position:0 0,32px 17px;
+  mask-image:linear-gradient(transparent 25%,#000 65%,#000 90%,transparent);
+  animation:sand-drift 18s linear infinite;
+}
+@keyframes sand-drift {from{transform:translate3d(-25px,7px,0)}to{transform:translate3d(100px,-18px,0)}}
+.sand-ripple {position:absolute;width:18px;height:8px;border:2px solid #ffda9290;border-radius:50%;
+  transform:translate(-50%,-50%);animation:sand-ripple 1.25s ease-out forwards;}
+@keyframes sand-ripple {to{width:190px;height:55px;opacity:0;transform:translate(-50%,-50%)}}
+
+/* The Konami discovery window. */
+.app-signal {background:#172332;color:#e8edf3;font:13px/1.5 var(--ui-font);overflow:auto;}
+.signal-wrap {min-height:100%;padding:18px;background:radial-gradient(ellipse at 80% 0%,#354b60,#172332 65%);}
+.signal-display {display:flex;align-items:center;gap:16px;border:1px solid #577084;border-radius:5px;
+  padding:13px;background:#111c28;box-shadow:inset 0 0 18px #0006;}
+.signal-radar {width:72px;height:72px;flex:none;border:1px solid #648d92;border-radius:50%;position:relative;overflow:hidden;
+  background:repeating-radial-gradient(circle,#5c989a55 0 1px,transparent 2px 12px),#142b33;}
+.signal-radar::before {content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(transparent 70%,#9fe5b7aa 99%,transparent);animation:signal-scan 3s linear infinite;}
+@keyframes signal-scan {to{transform:rotate(360deg)}}
+.signal-kicker {font:11px Consolas,monospace;letter-spacing:1.5px;color:#9fe5b7;}
+.signal-display h1 {font-size:22px;line-height:1.15;margin:4px 0;color:#fff3d6;}
+.signal-wrap p {margin:10px 0;}
+.signal-wrap .signal-code {font:12px Consolas,monospace;color:#a6d6d0;letter-spacing:1px;}
+.signal-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.signal-actions button {border:1px solid #6c8796;border-radius:3px;background:#293e50;color:#fff3d6;padding:7px 11px;font:12px var(--ui-font);}
+.signal-actions button:hover,.signal-actions button:focus-visible {background:#3a566b;}
+.signal-flash {position:fixed;inset:0;z-index:4;pointer-events:none;border:3px solid #a5e8b9;box-shadow:inset 0 0 30px #a5e8b955;animation:signal-flash .65s ease-out forwards;}
+@keyframes signal-flash {to{opacity:0}}
+@media(prefers-reduced-motion:reduce) {
+  #dune-effects .sand-drift,.signal-radar::before {animation:none;}
+
+  .signal-flash {display:none;animation:none;}
+}
+@media(max-width:420px) {.signal-wrap{padding:10px}.signal-display{gap:10px;padding:9px}.signal-radar{width:52px;height:52px}.signal-display h1{font-size:18px}}

@@ -78,6 +78,10 @@ export function createWM(stage) {
       let [cw, ch] = Array.isArray(def.size) ? def.size : [480, 360];
       const [mw, mh] = Array.isArray(def.minSize) ? def.minSize : [Math.min(cw, 240), Math.min(ch, 140)];
       this.min = { w: Math.max(160, mw + 2 * FRAME), h: TITLE_H + mh + FRAME };
+      if (stage.mobile) {
+        this.min.w = Math.min(this.min.w, Math.max(160, vw() - 16));
+        this.min.h = Math.min(this.min.h, Math.max(TITLE_H + FRAME, workH()));
+      }
       this.auto = def.size === 'auto';
       this.buildDom(def);
       // three-side objects
@@ -248,9 +252,17 @@ export function createWM(stage) {
     // ---------------- geometry
     contentSize() { return [this.rect.w - 2 * FRAME, this.rect.h - TITLE_H - FRAME - (this.statusEl ? STATUS_H : 0)]; }
     clampRect(r) {
-      r.w = Math.max(this.min.w, Math.min(r.w, vw())); r.h = Math.max(this.min.h, Math.min(r.h, workH()));
-      r.x = Math.round(Math.min(Math.max(r.x, -(r.w - 90)), vw() - 90));
-      r.y = Math.round(Math.min(Math.max(r.y, 0), workH() - TITLE_H));
+      const inset = stage.mobile ? RIM : 0;
+      const maxW = Math.max(0, vw() - inset * 2), maxH = Math.max(0, workH() - inset * 2);
+      const minW = Math.min(this.min.w, maxW), minH = Math.min(this.min.h, maxH);
+      r.w = Math.min(maxW, Math.max(minW, Math.min(r.w, maxW)));
+      r.h = Math.min(maxH, Math.max(minH, Math.min(r.h, maxH)));
+      r.x = stage.mobile
+        ? Math.round(Math.min(Math.max(r.x, inset), Math.max(inset, vw() - inset - r.w)))
+        : Math.round(Math.min(Math.max(r.x, -(r.w - 90)), vw() - 90));
+      r.y = stage.mobile
+        ? Math.round(Math.min(Math.max(r.y, inset), Math.max(inset, workH() - inset - r.h)))
+        : Math.round(Math.min(Math.max(r.y, 0), Math.max(0, workH() - TITLE_H)));
       return r;
     }
     applySize() {
@@ -393,7 +405,7 @@ export function createWM(stage) {
       this.state = 'max';
       this.el.classList.add('max');
       if (this.maxBtn) { this.maxBtn.classList.add('restore'); this.maxBtn.setAttribute('aria-label', 'Restore'); this.maxBtn.title = 'Restore'; }
-      this.rect = { x: 0, y: 0, w: vw(), h: workH() };
+      this.rect = this.clampRect({ x: 0, y: 0, w: vw(), h: workH() });
       this.applySize();
       if (!instant) this.pop();
       emit('state', this);
@@ -615,7 +627,7 @@ export function createWM(stage) {
   }
   function onViewport() {
     for (const w of wins) {
-      if (w.state === 'max') { w.rect = { x: 0, y: 0, w: vw(), h: workH() }; }
+      if (w.state === 'max') { w.rect = w.clampRect({ x: 0, y: 0, w: vw(), h: workH() }); }
       else w.clampRect(w.rect);
       w.applySize();
       if (!w.anim) w.applyPose(w.restPose());

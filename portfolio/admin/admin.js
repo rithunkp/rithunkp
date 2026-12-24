@@ -713,7 +713,7 @@ $('#gb-auto').addEventListener('change', (e) => {
 // ------------------------------------------------------------------ visits
 const APP_LABELS = {
   about: 'About Me', resume: 'Resume', projects: 'Projects', browser: 'Explorer', media: 'Media Player', contact: 'Contact', music: 'Music',
-  notepad: 'Notepad', recycle: 'Recycle Bin', paint: 'Paint', mines: 'Mines', solitaire: 'Solitaire', pinball: 'Pinball', guestbook: 'Guestbook',
+  notepad: 'Notepad', recycle: 'Recycle Bin', paint: 'Paint', mines: 'Mines', solitaire: 'Solitaire', guestbook: 'Guestbook',
   games: 'Games', welcome: 'Welcome', display: 'Display', lightbox: 'Photo viewer', fastlane: 'Fast lane', 'cv-download': 'CV download',
 };
 let regionNames = null;

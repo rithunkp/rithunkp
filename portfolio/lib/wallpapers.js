@@ -1,15 +1,43 @@
-import { signalScope, draftingDesk, pixelCoast } from './wallpaper-art.js';
-import { mechaHangar, moonShrine, arcadeOverworld } from './game-wallpaper-art.js';
 export const WALLPAPERS=[
-  {id:'hill',name:'Classic Hill',description:'The original animated landscape.'},
+  {id:'hill',name:'Classic Hill',description:'The original ITZRICK XP grass landscape.'},
+  {id:'hill-lite',name:'Classic Hill Lite',description:'The same grass landscape with fewer grass instances for smoother performance.'},
   {id:'atlas',name:'Contour Atlas',description:'An ink-blue topographic field drawing.'},
-  {id:'scope',name:'Signal Scope',description:'A phosphor-green oscilloscope trace.'},
-  {id:'draft',name:'Drafting Desk',description:'A warm mechanical drawing on graph paper.'},
-  {id:'coast',name:'Pixel Coast',description:'A pixel-art shoreline at dusk.'},
-  {id:'mecha',name:'Mecha Hangar',description:'A cel-shaded machine in its service bay.'},
-  {id:'shrine',name:'Moon Shrine',description:'An anime-inspired shrine at violet dusk.'},
-  {id:'overworld',name:'Arcade Overworld',description:'A 16-bit RPG field map with a castle and river.'},
 ];
+function hillPreview(lite=false){
+  const c=document.createElement('canvas');c.width=480;c.height=270;
+  const g=c.getContext('2d'),sky=g.createLinearGradient(0,0,0,190);
+  sky.addColorStop(0,'#3986cc');sky.addColorStop(.58,'#74b4e5');sky.addColorStop(1,'#c5e3ed');
+  g.fillStyle=sky;g.fillRect(0,0,c.width,c.height);
+  const cloud=(x,y,s)=>{
+    g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='rgba(247,250,245,.9)';
+    [[0,12,25],[25,0,29],[55,10,23],[82,15,17]].forEach(([cx,cy,r])=>{g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();});
+    g.fillRect(0,12,84,17);g.restore();
+  };
+  cloud(42,48,.8);cloud(325,72,.62);cloud(202,28,.42);
+  const hill=(color,y,amp,phase)=>{
+    g.beginPath();g.moveTo(0,270);g.lineTo(0,y);
+    for(let x=0;x<=480;x+=8)g.lineTo(x,y+Math.sin(x*.011+phase)*amp+Math.sin(x*.027-phase)*amp*.28);
+    g.lineTo(480,270);g.closePath();g.fillStyle=color;g.fill();
+  };
+  hill('#547f68',157,14,1.1);hill('#377447',181,17,3.2);
+  const ground=g.createLinearGradient(0,155,0,270);ground.addColorStop(0,'#55963b');ground.addColorStop(1,'#174d2b');
+  g.beginPath();g.moveTo(0,270);g.lineTo(0,207);
+  for(let x=0;x<=480;x+=6)g.lineTo(x,207+Math.sin(x*.009+1.7)*25+Math.sin(x*.022)*7);
+  g.lineTo(480,270);g.closePath();g.fillStyle=ground;g.fill();
+  let seed=8317;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const blades=lite?170:760;
+  for(let i=0;i<blades;i++){
+    const x=rnd()*480,y=212+rnd()*64,t=(y-212)/58,h=(4+rnd()*13)*t,w=.6+rnd()*1.1;
+    g.strokeStyle=['#245d32','#347a3d','#79a944','#a4bc57'][Math.floor(rnd()*4)];g.lineWidth=w;
+    g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x-2-rnd()*4,y-h*.55,x-2-rnd()*8,y-h);g.stroke();
+  }
+  const vignette=g.createRadialGradient(240,125,65,240,135,300);vignette.addColorStop(0,'#0000');vignette.addColorStop(1,'#081c2630');
+  g.fillStyle=vignette;g.fillRect(0,0,480,270);
+  g.fillStyle='rgba(14,39,44,.72)';g.fillRect(12,242,142,18);
+  g.fillStyle='#e7f2dc';g.font='bold 9px Consolas,monospace';g.fillText(lite?'CLASSIC HILL / LITE':'ITZRICK XP / CLASSIC HILL',18,254);
+  return c;
+}
+const hillCache=hillPreview(false),hillLiteCache=hillPreview(true);
 // Deterministic contour lines from a hand-tuned scalar field using marching squares.
 function atlas(){
   const c=document.createElement('canvas');c.width=1600;c.height=900;
@@ -37,11 +65,5 @@ function atlas(){
   g.font='11px Consolas, monospace';g.fillText('FIELD STUDY  /  01',50,815);
   return c;
 }
-const cache = new Map();
-export function makeWallpaper(id) {
-  if (!cache.has(id)) {
-    const draw = { atlas, scope: signalScope, draft: draftingDesk, coast: pixelCoast, mecha: mechaHangar, shrine: moonShrine, overworld: arcadeOverworld }[id] || atlas;
-    cache.set(id, draw());
-  }
-  return cache.get(id);
-}
+const atlasCache = atlas();
+export function makeWallpaper(id) { return id==='hill'?hillCache:id==='hill-lite'?hillLiteCache:atlasCache; }

@@ -18,7 +18,7 @@ export const OPEN_TARGETS = ['', 'resume', 'projects', 'contact', 'about', 'musi
 /** Things a visit may report having opened. */
 const APP_IDS = new Set([
   'about', 'resume', 'projects', 'browser', 'media', 'contact', 'music', 'notepad', 'recycle', 'paint',
-  'mines', 'solitaire', 'pinball', 'guestbook', 'games', 'welcome', 'display',
+  'mines', 'solitaire', 'guestbook', 'games', 'welcome', 'display',
   'lightbox', 'fastlane', 'cv-download', 'github', 'vault', 'wallpaper', 'system', 'recruiter',
 ]);
 const PROJECT_RE = /^project:[a-z0-9][a-z0-9-]{0,59}$/;

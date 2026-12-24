@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-tod="day">
 <head>
 <base href="/">
 <meta charset="utf-8">
@@ -17,6 +17,7 @@
 <meta name="twitter:description" content="Artificial intelligence, computer science and software engineering.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23f7f3e6'/%3E%3Crect x='1' y='1' width='6' height='6' fill='%233f86e6'/%3E%3Crect x='9' y='1' width='6' height='6' fill='%2386b8ef'/%3E%3Crect x='12' y='3' width='2' height='2' fill='%23ffd23a'/%3E%3Crect x='1' y='9' width='6' height='6' fill='%234a9f22'/%3E%3Crect x='9' y='9' width='6' height='6' fill='%232f7d22'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="portfolio-effects.css">
 <link rel="stylesheet" href="xp.css">
 <link rel="stylesheet" href="apps/studio.css">
 <script>
@@ -24,7 +25,7 @@
   (function () {
     var q = location.search, mode = 'boot';
     try { if (localStorage.getItem('kz.seen')) mode = 'login'; } catch (_) {}
-    if (/[?&](open|desktop)\b/.test(q)) mode = 'direct';
+    if (/[?&](open|desktop|worm)\b/.test(q)) mode = 'direct';
     if (/[?&]shot\b/.test(q)) mode = 'shot';
     window.__kzMode = mode;
     document.documentElement.className = 'kz-mode-' + mode + (mode === 'boot' || mode === 'direct' ? ' kz-wait' : '');
@@ -62,10 +63,12 @@
   <div id="css3d-labels"></div>
   <div id="css3d"></div>
   <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="dune-effects" aria-hidden="true" hidden><div class="sand-drift"></div></div>
   <button id="lite-switch" type="button" hidden>
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14a8 8 0 1 1 14 0H3Z M10 12l4-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Laggy? Change to LITE Wallpaper</span>
   </button>
+  <button id="dune-audio-toggle" type="button" hidden>♪ Sound on</button>
   <div id="taskbar" role="toolbar" aria-label="Taskbar"></div>
   <div id="crt" aria-hidden="true"></div>
 
@@ -90,8 +93,10 @@
     <div class="login-top"></div>
     <div class="login-mid">
       <div class="login-left">
-        <div class="kz-logo small" aria-hidden="true"></div>
-        <div class="wordmark"><span class="wm-name">ITZRICK</span><span class="wm-xp">xp</span></div>
+        <div class="login-brand">
+          <div class="kz-logo small" aria-hidden="true"></div>
+          <div class="wordmark"><span class="wm-name">ITZRICK</span><span class="wm-xp">xp</span></div>
+        </div>
         <p class="login-hint">To begin, click Rithun K P to log in</p>
       </div>
       <div class="login-divider" aria-hidden="true"></div>

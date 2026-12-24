@@ -12,7 +12,7 @@ export default {
       for(const w of WALLPAPERS){
         const b=button('',()=>ctx.setWallpaper(w.id),'wallpaper-card'+(current===w.id?' selected':''));
         const swatch=h('span',{class:'wallpaper-swatch '+w.id});
-        if(w.id!=='hill') {
+        if(w.id==='atlas'||w.id==='hill'||w.id==='hill-lite') {
           const preview=document.createElement('canvas');preview.width=240;preview.height=135;
           preview.getContext('2d').drawImage(makeWallpaper(w.id),0,0,240,135);
           preview.style.cssText='display:block;width:100%;height:100%';swatch.append(preview);

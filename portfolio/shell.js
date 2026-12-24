@@ -15,7 +15,7 @@ const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) 
 const NAMES = {
   about: 'About Me', resume: 'My Résume', projects: 'My Projects', music: 'My Music', contact: 'Contact Me',
   games: 'Games', recycle: 'Recycle Bin', notepad: 'Notepad', paint: 'Paint', browser: 'ITZRICK Explorer',
-  media: 'Media Player', mines: 'Mines', solitaire: 'Solitaire', pinball: 'Pinball',
+  media: 'Media Player', mines: 'Mines', solitaire: 'Solitaire',
 };
 
 export function createShell(stage, wm) {
@@ -70,6 +70,32 @@ export function createShell(stage, wm) {
     },
   });
 
+  const RUN_GUIDE = `Run Guide
+=========
+
+Try the following for starters
+
+  cv / resume       Open the original CV
+  work              Browse projects
+  games             Open the Games folder
+  github            Explore the GitHub Console
+  vault             Browse achievements
+  wallpaper         Choose a desktop background
+  recruiter         Open Recruiter Mode
+  time / date       Check time/date
+  signal            Open the signal receiver
+  hire              Open Contact Me
+
+For a little humor
+  coffee            Check the coffee supply
+  interview         Check the interview calendar
+  debug             Inspect the Recycle Bin
+
+There are some secret commands too ofc
+Lets not try to execute system commands just yet
+
+You can also enter a program name directly.
+`;
   // Run box: type a program name, or one of a few secrets
   function runCommand(raw) {
     const x = String(raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -78,16 +104,19 @@ export function createShell(stage, wm) {
                     email: 'contact', mail: 'contact', sign: 'guestbook', me: 'about', rithun: 'about', itzrick: 'about', bin: 'recycle', draw: 'paint', notes: 'notepad' };
     const id = alias[x] || x;
     if (x === 'hire' || x === 'hire me' || x === 'hire itzrick' || x === 'hire rithun') { openApp('contact'); setTimeout(() => balloon('Excellent choice', 'The form is open. Say hello.'), 500); return true; }
+    if (id === 'signal') { openApp('signal'); return true; }
     if (APPS.includes(id) || GAMES.some((g) => g.id === id) || id === 'games' || id === 'welcome') { if (id !== 'browser' && id !== 'media') { openApp(id); return true; } }
-    if (x === 'help' || x === '?') { balloon('Things to try', 'hire · cv · work · games · music · github · vault · system · wallpaper · recruiter · coffee · 42 · git blame · debug'); return true; }
+    if (x === 'help' || x === '?') {
+      openApp('notepad', { name: 'Run Guide.txt', text: RUN_GUIDE }); return true;
+    }
     if (x === 'whoami') { balloon('System identity', 'Rithun K P · ITZRICK XP'); return true; }
-    if (x === '42') { balloon('Answer found', 'The question is still compiling.'); return true; }
-    if (x === 'git blame') { balloon('Git blame', 'The rubber duck declines to comment.'); return true; }
-    if (x === 'sudo make sandwich') { balloon('Kitchen service', 'Permission granted to make your own sandwich.'); return true; }
+    if (x === 'interview') { balloon('Calendar', 'Interview slot available. The calendar is optimistic for once.', () => openApp('contact')); return true; }
+    if (x === 'spice') { balloon('Wallpaper tucked away', 'The Dune Sea is resting for now.'); return true; }
+    if (x === 'reboot the duck') { balloon('Duck service', 'Quack successful. Rubber duck debugging resumed.'); return true; }
     if (x === 'debug') { openApp('recycle'); balloon('Debug session', 'The suspicious files are in the Recycle Bin.'); return true; }
     if (x === 'coffee') { balloon('Coffee', "Brewing… out of beans. Type 'hire' and I will buy my own."); return true; }
     if (x === 'hello' || x === 'hi' || x === 'hey') { balloon('Hello!', 'Thanks for looking around. The guestbook is in the Start menu.'); return true; }
-    if (x === 'time' || x === 'date') { balloon('Right now', new Date().toLocaleString([], { weekday: 'long', hour: '2-digit', minute: '2-digit' }) + '. A fine time to schedule an interview.'); return true; }
+    if (x === 'time' || x === 'date') { balloon('Right now', new Date().toLocaleString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + '. A fine time to schedule an interview.'); return true; }
     if (x === 'day' || x === 'sunset' || x === 'night') { stage.setTimeOfDay(x); return true; }
     if (x.startsWith('sudo')) { wm.showError('Access is denied.', 'Nice try. Only Rithun has admin rights here.'); return true; }
     if (x === 'logoff' || x === 'log off') { logOff(); return true; }
@@ -111,21 +140,55 @@ export function createShell(stage, wm) {
       setTimeout(() => input.focus({ preventScroll: true }), 80);
     },
   });
-  // the old cheat code, typed on the desktop
+  wm.register({
+    id: 'signal', title: 'Signal Receiver', icon: 'system', size: [520, 350], minSize: [280, 240], single: true,
+    mount(root, ctx) {
+      root.innerHTML = `<div class="signal-wrap">
+        <div class="signal-display">
+          <div class="signal-radar" aria-hidden="true"></div>
+          <div><div class="signal-kicker">ITZRICK XP / SIGNAL 01</div>
+          <h1>Secret signal found</h1><div class="signal-code">STATUS · LOCKED</div></div>
+        </div>
+        <p>You found the hidden receiver. Decode the transmission to reveal a message from Rithun.</p>
+        <p class="signal-message" hidden>Thanks for exploring my desktop. The projects are where I put ideas into practice. Take a look, or get in touch.</p>
+        <div class="signal-actions">
+          <button type="button" data-a="decode">Decode signal</button>
+          <button type="button" data-a="projects" hidden>Explore projects</button>
+          <button type="button" data-a="contact" hidden>Contact Rithun</button>
+        </div>
+      </div>`;
+      const decode = root.querySelector('[data-a=decode]');
+      decode.addEventListener('click', () => {
+        ctx.sound('ding');
+        root.querySelector('.signal-code').textContent = 'STATUS · DECODED';
+        root.querySelector('.signal-message').hidden = false;
+        root.querySelectorAll('[data-a=projects],[data-a=contact]').forEach(b => { b.hidden = false; });
+        decode.hidden = true;
+      });
+      root.querySelector('[data-a=projects]').addEventListener('click', () => ctx.openApp('projects'));
+      root.querySelector('[data-a=contact]').addEventListener('click', () => ctx.openApp('contact'));
+    },
+  });
+
+  // The Konami code, typed on the desktop
   {
     const CODE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
     let buf = [];
     addEventListener('keydown', (e) => {
       if (!desktopOn || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') || e.target?.isContentEditable) { buf = []; return; }
       buf.push(e.key.length === 1 ? e.key.toLowerCase() : e.key); buf = buf.slice(-CODE.length);
-      if (CODE.every((k, i) => buf[i] === k)) { buf = []; S.play('ding'); balloon('Cheat enabled', 'Recruiter mode: résume opened, coffee refilled.', () => openApp('contact')); openApp('resume'); }
+      if (CODE.every((k, i) => buf[i] === k)) {
+        buf = []; S.play('ding');
+        const flash = h('div', 'signal-flash'); document.body.appendChild(flash);
+        setTimeout(() => flash.remove(), 750);
+        openApp('signal');
+      }
     });
   }
 
   const GAMES = [
     { id: 'mines', name: 'Mines', desc: 'Clear the field without stepping on a mine.' },
     { id: 'solitaire', name: 'Solitaire', desc: 'The classic patience card game.' },
-    { id: 'pinball', name: 'Pinball', desc: 'Flippers, bumpers and one silver ball.' },
     { id: 'snake', name: 'Grass Snake', desc: 'Eat apples, grow longer, mind the fence.' },
     { id: 'inbox', name: 'Inbox Zero', desc: 'Break through a wall of unread email.' },
     { id: 'reversi', name: 'Reversi', desc: 'Flip discs and out-think the computer.' },
@@ -383,7 +446,7 @@ export function createShell(stage, wm) {
     el.innerHTML = `<div class="vol-title">Time of day</div>` + ['day', 'sunset', 'night'].map((v) =>
       `<label class="xp-check tod-radio"><input type="radio" name="tod-tray" value="${v}" ${cur === v ? 'checked' : ''}><span class="tp-ico"></span>${TOD_NAME[v]}</label>`).join('');
     el.querySelectorAll('.tod-radio').forEach((l, i) => l.querySelector('.tp-ico').appendChild(iconCanvas(TOD_ICON[['day', 'sunset', 'night'][i]], 1, { shadow: false })));
-    el.querySelectorAll('input').forEach((i) => i.addEventListener('change', () => { S.play('click'); stage.setWallpaper('hill'); stage.setTimeOfDay(i.value); }));
+    el.querySelectorAll('input').forEach((i) => i.addEventListener('change', () => { S.play('click'); stage.setTimeOfDay(i.value); }));
   }));
   const fxBtn = bar.querySelector('[data-t="fx"]');
   function syncFx() { const f = effects.get(); fxBtn.classList.toggle('dim', !f.grain && !f.crt); }
@@ -537,7 +600,7 @@ export function createShell(stage, wm) {
       { label: 'Arrange Icons', action: () => stage.arrangeIcons && stage.arrangeIcons() },
       { label: 'Refresh', action: () => stage.refreshDesktop && stage.refreshDesktop() },
       'sep',
-      { label: 'Time of Day', submenu: [['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']].map(([v, l]) => ({ label: l, radio: true, checked: tod === v, action: () => { stage.setWallpaper('hill'); stage.setTimeOfDay(v); } })) },
+      { label: 'Time of Day', submenu: [['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']].map(([v, l]) => ({ label: l, radio: true, checked: tod === v, action: () => { stage.setTimeOfDay(v); } })) },
       'sep',
       { label: 'Desktop Wallpaper', action: () => openApp('wallpaper') },
       { label: 'System Properties', action: () => openApp('system') },
@@ -615,7 +678,7 @@ export function createShell(stage, wm) {
     document.querySelectorAll('.tod-pick').forEach((b) => { const on = b.dataset.tod === cur; b.setAttribute('aria-checked', String(on)); b.classList.toggle('on', on); b.tabIndex = on ? 0 : -1; });
   }
   document.querySelectorAll('.tod-pick').forEach((b, i, all) => {
-    b.addEventListener('click', () => { S.unlock(); S.play('click'); stage.setWallpaper('hill'); stage.setTimeOfDay(b.dataset.tod); syncChooser(); });
+    b.addEventListener('click', () => { S.unlock(); S.play('click'); stage.setTimeOfDay(b.dataset.tod); syncChooser(); });
     b.addEventListener('keydown', (e) => {
       const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
       if (!d) return;

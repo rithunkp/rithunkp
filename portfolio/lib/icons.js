@@ -9,7 +9,7 @@ const BUILD = {
   about: S.buildMonitor, resume: S.buildDoc, projects: S.buildFolder, music: S.buildCD, contact: S.buildEnvelope,
   games: S.buildJoystick, recycle: S.buildBin, bin: S.buildBin,
   notepad: S.buildNotepad, paint: S.buildPaint, browser: S.buildBrowser, media: S.buildMedia,
-  mines: S.buildMines, solitaire: S.buildSolitaire, pinball: S.buildPinball, folder: S.buildFolderPlain,
+  mines: S.buildMines, solitaire: S.buildSolitaire, folder: S.buildFolderPlain,
   snake: () => S.buildFromRows(snakeIcon), inbox: () => S.buildFromRows(inboxIcon), reversi: () => S.buildFromRows(reversiIcon), typer: () => S.buildFromRows(typerIcon),
   github: S.buildBrowser, vault: S.buildDoc, wallpaper: S.buildPaint, system: S.buildMonitor, recruiter: S.buildEnvelope,
   sun: S.buildSun, net: S.buildNet, speaker: S.buildSpeaker, fx: S.buildFx,

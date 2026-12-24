@@ -68,31 +68,46 @@ export function draftingDesk() {
   label(g,'DRAFTING DESK','MECHANICAL STUDY  /  02',44,802,'#58472e');
   return c;
 }
-export function pixelCoast() {
+export function cloudKingdom() {
   const [c, out] = surface();
   const small=document.createElement('canvas');small.width=320;small.height=180;
   const g=small.getContext('2d');
-  const rect=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
-  const sky=['#202b4b','#30375c','#49436b','#675079','#90627f','#b57c83','#d69987','#eab38e'];
+  const rect=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h);};
+  const sky=['#17243c','#263655','#384b6c','#52677e','#72858f','#9aa39a','#c3b999','#dec8a2'];
   sky.forEach((col,i)=>rect(0,i*14,320,15,col));
-  // The stepped sun and its reflection share the same pixel grid as the shore.
-  g.fillStyle='#ffd39b';g.beginPath();g.arc(228,73,25,0,Math.PI*2);g.fill();
-  for(let y=89;y<112;y+=5)rect(197,y,62,2,'#b57c83');
-  const ridge=(base,amp,phase,col)=>{
-    for(let x=0;x<320;x+=2){
-      const y=Math.round((base+amp*Math.sin(x*.035+phase)+amp*.35*Math.sin(x*.087+phase))/2)*2;
-      rect(x,y,2,180-y,col);
-    }
-  };
-  ridge(91,7,1,'#665878');ridge(99,8,3,'#464665');
-  rect(0,112,320,68,'#344768');
-  for(let y=115;y<180;y+=4)for(let x=0;x<320;x+=8){
-    const n=Math.sin(x*1.71+y*2.31);
-    if(n>.25)rect(x+Math.round(n*3),y,2+Math.round((n+1)*3),1,n>.75?'#667b90':'#465e7b');
-    if(Math.abs(x-228)<(y-105)*.7 && n>-.2)rect(x,y,5,1,'#d39683');
+  let seed=83;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  // Pixel clouds, drawn as stepped banks instead of soft airbrush shapes.
+  for(const [cx,cy,w] of [[62,61,70],[174,42,53],[278,70,62]]){
+    rect(cx-w/2,cy,w,8,'#aab7b5');rect(cx-w/2+8,cy-8,w-16,8,'#c2c9bd');
+    rect(cx-w/2+18,cy-14,w-36,6,'#d7d6c3');rect(cx-w/2+5,cy+8,w-10,4,'#8199a0');
   }
-  ridge(154,12,5,'#283952');ridge(169,9,2,'#1e2d43');
+  // Quiet, distant floating islands and little waterfalls.
+  const island=(x,y,w,col)=>{
+    rect(x,y,w,8,col);rect(x+6,y-5,w-12,5,col);rect(x+12,y+8,w-24,5,'#263c4a');
+    rect(x+w*.38,y+13,w*.24,12,'#627f83');rect(x+w*.42,y+25,w*.16,8,'#87a49a');
+  };
+  island(16,101,93,'#536d64');island(210,96,82,'#50685d');
+  // Main island, old stone keep, and small garden lights.
+  rect(45,131,232,12,'#4d6259');rect(57,124,207,8,'#74806a');
+  rect(104,102,75,27,'#9f997c');rect(114,91,55,11,'#c8b68b');
+  rect(96,107,10,22,'#706f68');rect(178,107,10,22,'#706f68');
+  rect(123,110,9,10,'#f0cf91');rect(151,110,9,10,'#f0cf91');
+  rect(133,117,16,12,'#46515a');rect(128,84,26,8,'#786f61');rect(138,77,7,7,'#d3aa70');
+  for(let i=0;i<42;i++){
+    const x=Math.floor(55+rand()*210),y=Math.floor(123+rand()*17);
+    rect(x,y,2,2,i%3===0?'#d4b478':'#889574');
+  }
+  // Tiny footpath and lantern dots connect the floating isles.
+  for(let i=0;i<16;i++){
+    const t=i/15,x=100+t*112,y=104-Math.sin(t*Math.PI)*18;
+    rect(x,y,3,2,i%2?'#c9a87c':'#879b95');
+  }
+  rect(0,158,320,22,'#172a39');rect(0,154,320,4,'#354b54');
+  for(let i=0;i<19;i++){
+    const x=Math.floor(rand()*320),y=Math.floor(160+rand()*18);
+    if(rand()>.32)rect(x,y,2,1,i%2?'#d7b476':'#849b9b');
+  }
   out.imageSmoothingEnabled=false;out.drawImage(small,0,0,1600,900);
-  label(out,'PIXEL COAST','DUSK STUDY  /  03',42,815,'#e5c5a2');
+  label(out,'CLOUD KINGDOM','FLOATING ISLES  /  04',42,815,'#e4d5b2');
   return c;
 }
