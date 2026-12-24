@@ -41,21 +41,12 @@ function hillPreview(lite=false){
 const hillCache=hillPreview(false),hillLiteCache=hillPreview(true);
 const imageSources={
   manga:['local','../assets/wallpapers/ink-panels.jpg'],
-  nagi:['local','../assets/wallpapers/nagi-pitch.png'],
   'frieren-cosmos':['local','../assets/wallpapers/frieren-cosmos.jpeg'],
-  'frieren-stars':['local','../assets/wallpapers/frieren-stars.jpg'],
-  'manga-collage':['local','../assets/wallpapers/manga-collage.png'],
-  'shrine-drive':['local','../assets/wallpapers/shrine-drive.png'],
-  'unsplash-forest':['remote','https://images.unsplash.com/photo-1541707000-c26e351e8961?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=1920'],
-  'unsplash-mountain':['remote','https://images.unsplash.com/photo-1725663656850-7bc515816fcd?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=1920'],
-  'unsplash-lake':['remote','https://images.unsplash.com/photo-1743653537429-a94889a6fd47?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=1920'],
 };
 const imageCache=new Map();
 function imageWallpaper(id){
   if(imageCache.has(id))return imageCache.get(id);
-  const [kind,src]=imageSources[id];const img=new Image();
-  if(kind==='remote')img.crossOrigin='anonymous';
-  img.src=kind==='remote'?src:new URL(src,import.meta.url).href;
+  const [,src]=imageSources[id];const img=new Image();img.src=new URL(src,import.meta.url).href;
   imageCache.set(id,img);return img;
 }
 // Deterministic contour lines from a hand-tuned scalar field using marching squares.

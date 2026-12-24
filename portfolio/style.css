@@ -16,10 +16,6 @@ body { font-family: var(--ui-font); -webkit-font-smoothing: antialiased; }
 
 #gl, #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
 #gl { z-index: 0; }
-#nagi-depth { position: fixed; inset: 0; z-index: 1; pointer-events: none; background-repeat: no-repeat; background-position: center; background-size: cover;
-  clip-path: polygon(0 39%, 12% 44%, 27% 51%, 42% 61%, 56% 73%, 69% 85%, 82% 96%, 88% 100%, 0 100%);
-  filter: drop-shadow(0 -4px 10px rgba(138,206,225,.22)); transform: translate3d(0,0,0); transition: transform .18s ease-out; will-change: transform; }
-#nagi-depth[hidden] { display: none; }
 #css3d-labels { position: fixed; inset: 0; z-index: 1; }
 #css3d { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 #fx { z-index: 3; pointer-events: none; }

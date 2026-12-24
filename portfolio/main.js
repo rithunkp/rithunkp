@@ -310,7 +310,7 @@ const ICONS_GRID = [
   { key: 'resume', label: 'My Résume', at: [292, 136], L: D + 500, px: 102, rot: [0.10, -0.42, 0.07], sel: true },
   { key: 'games', label: 'Games', at: [98, 318], L: D + 600, px: 88, rot: [0.42, -0.62, 0.02] },
   { key: 'contact', label: 'Contact Me', at: [292, 326], L: D + 420, px: 86, rot: [0.12, -0.45, 0.10] },
-  { key: 'projects', label: 'My Projects', at: [158, 462], clear: 120, px: 116, rot: [0.12, -0.40, -0.04] },
+  { key: 'projects', label: 'My Projects', at: [98, 462], clear: 120, px: 116, rot: [0.12, -0.40, -0.04] },
   { key: 'about', label: 'About Me', at: [292, 540], clear: 40, px: 94, rot: [0.10, -0.62, 0.0] },
   { key: 'bin', label: 'Recycle Bin', at: [96, 706], ground: true, px: 102, rot: [0.03, -0.30, 0.0] },
 ];
@@ -723,11 +723,6 @@ function pointerUpdate(e) {
   ptr.touch = e.pointerType === 'touch' || (IS_TOUCH && e.pointerType !== 'mouse');
   const ui = !!(e.target && e.target.closest && e.target.closest(UI_SEL));
   ptr.overUI = ui;
-  if (wallpaper === 'nagi') {
-    const px = e.pointerType === 'touch' ? 0 : -ptr.nx * 5;
-    const py = e.pointerType === 'touch' ? 0 : -ptr.ny * 3;
-    nagiDepthLayer.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`;
-  }
 }
 addEventListener('pointermove', pointerUpdate, { passive: true });
 addEventListener('pointerdown', pointerUpdate, { passive: true, capture: true });
@@ -979,7 +974,6 @@ const TOD = {
 const liteSwitch = document.getElementById('lite-switch');
 const audioToggle = document.getElementById('dune-audio-toggle');
 const duneEffects = document.getElementById('dune-effects');
-const nagiDepthLayer = document.getElementById('nagi-depth');
 let wallpaper = WALLPAPERS[0].id, wallpaperTexture = null, duneLite = false;
 try { duneLite = localStorage.getItem('itzrick.duneLite') === '1'; } catch (_) {}
 function getWallpaper() { return wallpaper; }
@@ -1043,9 +1037,7 @@ function setWallpaper(id, { remember = true } = {}) {
   grass.count = id === 'hill' ? GRASS_COUNT : Math.max(1, Math.floor(GRASS_COUNT * 0.14));
   if (wallpaperTexture) { wallpaperTexture.dispose(); wallpaperTexture = null; }
   document.documentElement.dataset.wallpaperTheme = id === 'hill' || id === 'hill-lite' ? '' : id;
-  document.body.classList.toggle('wallpaper-manga', id === 'manga' || id === 'manga-collage');
-  nagiDepthLayer.hidden = id !== 'nagi';
-  if (id === 'nagi') nagiDepthLayer.style.backgroundImage = `url("${makeWallpaper('nagi').src}")`;
+  document.body.classList.toggle('wallpaper-manga', id === 'manga');
   if (id !== 'hill' && id !== 'hill-lite') {
     const source = makeWallpaper(id);
     const isCanvas = source instanceof HTMLCanvasElement;
