@@ -340,7 +340,11 @@ You can also enter a program name directly.
     <button id="start" type="button" aria-haspopup="menu" aria-expanded="false"><span class="sicon"></span><span>start</span></button>
     <div class="tasks" role="list"></div>
     <div class="tray">
-      <button class="tico" type="button" data-t="tod" aria-label="Time of day"></button>
+      <div class="tod-shortcuts" role="group" aria-label="Time of day">
+        <button class="tico tod-tico" type="button" data-tod-set="day" aria-label="Day" title="Day"></button>
+        <button class="tico tod-tico" type="button" data-tod-set="sunset" aria-label="Sunset" title="Sunset"></button>
+        <button class="tico tod-tico" type="button" data-tod-set="night" aria-label="Night" title="Night"></button>
+      </div>
       <button class="tico" type="button" data-t="fx" aria-label="Visual effects"></button>
       <button class="tico" type="button" data-t="net" aria-label="Network"></button>
       <button class="tico" type="button" data-t="vol" aria-label="Volume"></button>
@@ -432,22 +436,26 @@ You can also enter a program name directly.
   }));
   const syncVol = () => volBtn.classList.toggle('muted', S.isMuted() || S.getVolume() === 0);
   S.onChange(syncVol); syncVol();
-  const todBtn = bar.querySelector('[data-t="tod"]');
   const TOD_ICON = { day: 'sun', sunset: 'sunset', night: 'moon' };
   const TOD_NAME = { day: 'Day', sunset: 'Sunset', night: 'Night' };
   function syncTod(name = stage.getTimeOfDay ? stage.getTimeOfDay() : 'day') {
-    todBtn.replaceChildren(iconCanvas(TOD_ICON[name] || 'sun', 2, { shadow: false }));
+    bar.querySelectorAll('[data-tod-set]').forEach((btn) => {
+      const active = btn.dataset.todSet === name;
+      btn.classList.toggle('on', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
     syncChooser();
   }
   (stage.todListeners || (stage.todListeners = [])).push(syncTod);
-  todBtn.addEventListener('click', () => popup(todBtn, (el) => {
-    el.classList.add('kz-fxpop');
-    const cur = stage.getTimeOfDay();
-    el.innerHTML = `<div class="vol-title">Time of day</div>` + ['day', 'sunset', 'night'].map((v) =>
-      `<label class="xp-check tod-radio"><input type="radio" name="tod-tray" value="${v}" ${cur === v ? 'checked' : ''}><span class="tp-ico"></span>${TOD_NAME[v]}</label>`).join('');
-    el.querySelectorAll('.tod-radio').forEach((l, i) => l.querySelector('.tp-ico').appendChild(iconCanvas(TOD_ICON[['day', 'sunset', 'night'][i]], 1, { shadow: false })));
-    el.querySelectorAll('input').forEach((i) => i.addEventListener('change', () => { S.play('click'); stage.setTimeOfDay(i.value); }));
-  }));
+  syncTod();
+  bar.querySelectorAll('[data-tod-set]').forEach((btn) => {
+    btn.appendChild(iconCanvas(TOD_ICON[btn.dataset.todSet], 2, { shadow: false }));
+    btn.addEventListener('click', () => {
+      if (stage.getTimeOfDay() === btn.dataset.todSet) return;
+      S.play('click'); stage.setTimeOfDay(btn.dataset.todSet);
+    });
+    tip(btn, () => `Time of day: ${TOD_NAME[btn.dataset.todSet]}`);
+  });
   const fxBtn = bar.querySelector('[data-t="fx"]');
   function syncFx() { const f = effects.get(); fxBtn.classList.toggle('dim', !f.grain && !f.crt); }
   syncFx();
@@ -479,7 +487,6 @@ You can also enter a program name directly.
   tip(bar.querySelector('[data-t="net"]'), 'ITZRICK Net is connected\nSpeed: 56 kbps of pure nostalgia\nSignal: excellent, weather permitting');
   tip(volBtn, () => (S.isMuted() ? 'Volume: muted' : `Volume: ${Math.round(S.getVolume() * 100)}%`));
   tip(fxBtn, 'Visual effects: film grain and CRT scan lines');
-  tip(todBtn, () => `Time of day: ${TOD_NAME[stage.getTimeOfDay()] || 'Day'}`);
   tip(clock, () => clock.title);
   bar.querySelector('[data-t="net"]').addEventListener('click', () => S.play('ding'));
 

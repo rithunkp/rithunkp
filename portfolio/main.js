@@ -297,9 +297,9 @@ const cssScene = new THREE.Scene();
 // the rest are a little smaller than they were so those two read first.
 const ICONS_HERO = [
   { key: 'music', label: 'My Music', at: [296, 222], L: D + 900, px: 156, rot: [0.16, -0.42, -0.12] },
-  { key: 'resume', label: 'My Résume', at: [1050, 150], L: D + 560, px: 172, rot: [0.10, -0.42, 0.07], sel: true },
-  { key: 'games', label: 'Games', at: [1330, 172], L: D + 720, px: 138, rot: [0.42, -0.62, 0.02] },
-  { key: 'contact', label: 'Contact Me', at: [1392, 384], L: D + 380, px: 138, rot: [0.12, -0.45, 0.10] },
+  { key: 'resume', label: 'My Résume', at: [1050, 190], L: D + 560, px: 172, rot: [0.10, -0.42, 0.07], sel: true },
+  { key: 'games', label: 'Games', at: [1330, 212], L: D + 720, px: 138, rot: [0.42, -0.62, 0.02] },
+  { key: 'contact', label: 'Contact Me', at: [1392, 444], L: D + 380, px: 138, rot: [0.12, -0.45, 0.10] },
   { key: 'projects', label: 'My Projects', at: [292, 540], clear: 150, px: 216, rot: [0.12, -0.40, -0.04] },
   { key: 'about', label: 'About Me', at: [1306, 708], clear: 34, px: 164, rot: [0.10, -0.62, 0.0] },
   { key: 'bin', label: 'Recycle Bin', at: [190, 914], ground: true, px: 170, rot: [0.03, -0.30, 0.0] },
@@ -312,7 +312,7 @@ const ICONS_GRID = [
   { key: 'contact', label: 'Contact Me', at: [292, 326], L: D + 420, px: 86, rot: [0.12, -0.45, 0.10] },
   { key: 'projects', label: 'My Projects', at: [98, 462], clear: 120, px: 116, rot: [0.12, -0.40, -0.04] },
   { key: 'about', label: 'About Me', at: [292, 540], clear: 40, px: 94, rot: [0.10, -0.62, 0.0] },
-  { key: 'bin', label: 'Recycle Bin', at: [96, 706], ground: true, px: 102, rot: [0.03, -0.30, 0.0] },
+  { key: 'bin', label: 'Recycle Bin', at: [116, 706], ground: true, px: 102, rot: [0.03, -0.30, 0.0] },
 ];
 const ICON_APP = { music: 'music', resume: 'resume', games: 'games', contact: 'contact', projects: 'projects', about: 'about', bin: 'recycle' };
 const ICONS = (GRID ? ICONS_GRID.map((ic) => {

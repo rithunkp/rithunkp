@@ -263,6 +263,8 @@ html.kz-dragging, html.kz-dragging * { user-select: none !important; -webkit-use
 .tray .tico.dim canvas { opacity: .5; }
 .tray .tico.muted::after { content: ""; position: absolute; right: 1px; bottom: 3px; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle, #ff5a3c 0 55%, #b01c08 60%); box-shadow: 0 0 0 1px #fff; }
 .tray .tico[data-t="fx"] canvas { width: 16px; }
+.tod-shortcuts { display: flex; align-items: center; gap: 3px; margin-right: 2px; }
+.tray .tod-tico { width: 21px; }
 .clock { outline: none; cursor: inherit; white-space: nowrap; }
 
 /* ------------------------------------------------------------ Start menu */
@@ -412,6 +414,12 @@ html[data-tod="sunset"] .clock { color: #ffe6c2; }
 html[data-tod="night"] .user-role { color: #a9c4ff; }
 html[data-tod="night"] .clock { color: #d4e2ff; }
 @media (max-width: 767px) { .tod-chooser { margin: 16px 0 0; justify-content: center; } }
+@media (max-width: 767px) {
+  .tray { gap: 4px; padding-left: 7px; padding-right: 8px; }
+  .tod-shortcuts { gap: 2px; margin-right: 1px; }
+  .tray .tod-tico { width: 19px; }
+  .clock { margin-left: 1px; font-size: 10px; letter-spacing: 0; }
+}
 
 #kz-login { flex-direction: column; background: #5a7edc; }
 .login-top, .login-bot { flex: none; height: 13vh; min-height: 56px; background: #00309c; }
