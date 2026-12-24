@@ -310,7 +310,7 @@ const ICONS_GRID = [
   { key: 'resume', label: 'My Résume', at: [292, 136], L: D + 500, px: 102, rot: [0.10, -0.42, 0.07], sel: true },
   { key: 'games', label: 'Games', at: [98, 318], L: D + 600, px: 88, rot: [0.42, -0.62, 0.02] },
   { key: 'contact', label: 'Contact Me', at: [292, 326], L: D + 420, px: 86, rot: [0.12, -0.45, 0.10] },
-  { key: 'projects', label: 'My Projects', at: [158, 516], clear: 120, px: 116, rot: [0.12, -0.40, -0.04] },
+  { key: 'projects', label: 'My Projects', at: [158, 462], clear: 120, px: 116, rot: [0.12, -0.40, -0.04] },
   { key: 'about', label: 'About Me', at: [292, 540], clear: 40, px: 94, rot: [0.10, -0.62, 0.0] },
   { key: 'bin', label: 'Recycle Bin', at: [96, 706], ground: true, px: 102, rot: [0.03, -0.30, 0.0] },
 ];
@@ -723,6 +723,11 @@ function pointerUpdate(e) {
   ptr.touch = e.pointerType === 'touch' || (IS_TOUCH && e.pointerType !== 'mouse');
   const ui = !!(e.target && e.target.closest && e.target.closest(UI_SEL));
   ptr.overUI = ui;
+  if (wallpaper === 'nagi') {
+    const px = e.pointerType === 'touch' ? 0 : -ptr.nx * 5;
+    const py = e.pointerType === 'touch' ? 0 : -ptr.ny * 3;
+    nagiDepthLayer.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0)`;
+  }
 }
 addEventListener('pointermove', pointerUpdate, { passive: true });
 addEventListener('pointerdown', pointerUpdate, { passive: true, capture: true });
@@ -974,7 +979,8 @@ const TOD = {
 const liteSwitch = document.getElementById('lite-switch');
 const audioToggle = document.getElementById('dune-audio-toggle');
 const duneEffects = document.getElementById('dune-effects');
-let wallpaper = 'hill', wallpaperTexture = null, duneLite = false;
+const nagiDepthLayer = document.getElementById('nagi-depth');
+let wallpaper = WALLPAPERS[0].id, wallpaperTexture = null, duneLite = false;
 try { duneLite = localStorage.getItem('itzrick.duneLite') === '1'; } catch (_) {}
 function getWallpaper() { return wallpaper; }
 function syncDuneLite({ remember = true } = {}) {
@@ -1019,25 +1025,40 @@ addEventListener('pointermove', stampFootprint, { passive: true });
 function fitWallpaper() {
   if (!wallpaperTexture) return;
   const image = wallpaperTexture.image;
+  if (!image?.width || !image?.height) return;
   const imageAspect = image.width / image.height, screenAspect = view.w / view.h;
   const x = Math.min(1, screenAspect / imageAspect), y = Math.min(1, imageAspect / screenAspect);
   wallpaperTexture.repeat.set(x, y); wallpaperTexture.offset.set((1 - x) / 2, (1 - y) / 2); wallpaperTexture.updateMatrix();
 }
+const WALLPAPER_TOD = { atlas: 'sunset', manga: 'day', 'frieren-cosmos': 'night' };
 function setWallpaper(id, { remember = true } = {}) {
-  if (id === 'mecha' || id === 'dune' || id === 'lite') id = 'hill';
-  if (!WALLPAPERS.some((w) => w.id === id)) id = 'hill';
+  if (id === 'mecha' || id === 'dune' || id === 'lite') id = WALLPAPERS[0].id;
+  if (!WALLPAPERS.some((w) => w.id === id)) id = WALLPAPERS[0].id;
   wallpaper = id;
   bloom.enabled = true;
-  hillWorld.visible = id === 'hill' || id === 'hill-lite'; duneWorld.visible = false;
-  // Lite keeps the live terrain, sky and foreground feel, with a sparse grass field.
-  grass.count = id === 'hill-lite' ? Math.max(1, Math.floor(GRASS_COUNT * 0.14)) : GRASS_COUNT;
+  const hillWallpaper = id === 'hill' || id === 'hill-lite';
+  hillWorld.visible = hillWallpaper; duneWorld.visible = false;
+  hillSky.visible = hillWallpaper; hillTerrain.visible = hillWallpaper; grass.visible = hillWallpaper;
+  // Lite keeps the live hill with a sparse grass field.
+  grass.count = id === 'hill' ? GRASS_COUNT : Math.max(1, Math.floor(GRASS_COUNT * 0.14));
   if (wallpaperTexture) { wallpaperTexture.dispose(); wallpaperTexture = null; }
-  if (id === 'atlas') {
-    wallpaperTexture = new THREE.CanvasTexture(makeWallpaper('atlas'));
+  document.documentElement.dataset.wallpaperTheme = id === 'hill' || id === 'hill-lite' ? '' : id;
+  document.body.classList.toggle('wallpaper-manga', id === 'manga' || id === 'manga-collage');
+  nagiDepthLayer.hidden = id !== 'nagi';
+  if (id === 'nagi') nagiDepthLayer.style.backgroundImage = `url("${makeWallpaper('nagi').src}")`;
+  if (id !== 'hill' && id !== 'hill-lite') {
+    const source = makeWallpaper(id);
+    const isCanvas = source instanceof HTMLCanvasElement;
+    wallpaperTexture = isCanvas ? new THREE.CanvasTexture(source) : new THREE.Texture(source);
     wallpaperTexture.colorSpace = THREE.SRGBColorSpace; fitWallpaper(); scene.background = wallpaperTexture;
+    if (!isCanvas && !source.complete) {
+      const activeTexture = wallpaperTexture;
+      source.addEventListener('load', () => { if (wallpaperTexture === activeTexture) { fitWallpaper(); activeTexture.needsUpdate = true; markFx(); } }, { once: true });
+    } else if (!isCanvas) wallpaperTexture.needsUpdate = true;
   } else scene.background = null;
   if (id !== 'dune') duneEffects.querySelectorAll('.sand-ripple').forEach((el) => el.remove());
   syncDuneLite({ remember: false });
+  if (WALLPAPER_TOD[id]) setTimeOfDay(WALLPAPER_TOD[id]);
   stars.visible = DUNE_STAGE >= 4 && id === 'dune' && todCur.stars > 0.002;
   disc.visible = DUNE_STAGE >= 2 && id === 'dune' && todCur.discOp > 0.002;
   if (remember) { try { localStorage.setItem('itzrick.wallpaper', id); } catch (_) {} }
@@ -1111,7 +1132,11 @@ const TOD_MS = 1400;
 const todCur = readState();
 function initialTimeOfDay() {
   // A manually selected theme persists; otherwise use the browser's local clock in three 8-hour blocks.
-  try { const v = localStorage.getItem('kz.tod'); if (TOD[v]) return v; } catch (_) {}
+  try {
+    const wallpaperTime = WALLPAPER_TOD[localStorage.getItem('itzrick.wallpaper')];
+    if (wallpaperTime) return wallpaperTime;
+    const v = localStorage.getItem('kz.tod'); if (TOD[v]) return v;
+  } catch (_) {}
   const hour = new Date().getHours();
   if (hour >= 6 && hour < 14) return 'day';
   if (hour >= 14 && hour < 22) return 'sunset';
@@ -1288,11 +1313,11 @@ async function start() {
   camera.position.copy(REST_LIVE); camera.rotation.set(0, 0, 0); camera.updateMatrixWorld();
   cursor.visible = false; cursorProxy.visible = false;
   cursor.position.copy(CUR_HERO); cursorProxy.position.copy(CUR_HERO);
-  let savedWallpaper = 'hill';
+  let savedWallpaper = WALLPAPERS[0].id;
   try { savedWallpaper = localStorage.getItem('itzrick.wallpaper') || savedWallpaper; } catch (_) {}
   if (!WALLPAPERS.some((w) => w.id === savedWallpaper)) {
-    savedWallpaper = 'hill';
-    try { localStorage.setItem('itzrick.wallpaper', 'hill'); } catch (_) {}
+    savedWallpaper = WALLPAPERS[0].id;
+    try { localStorage.setItem('itzrick.wallpaper', savedWallpaper); } catch (_) {}
   }
   if (params.has('worm')) { savedWallpaper = 'dune'; duneLite = false; }
   setWallpaper(savedWallpaper, { remember: false });

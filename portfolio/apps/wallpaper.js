@@ -12,9 +12,13 @@ export default {
       for(const w of WALLPAPERS){
         const b=button('',()=>ctx.setWallpaper(w.id),'wallpaper-card'+(current===w.id?' selected':''));
         const swatch=h('span',{class:'wallpaper-swatch '+w.id});
-        if(w.id==='atlas'||w.id==='hill'||w.id==='hill-lite') {
+        const image=makeWallpaper(w.id);
+        if(image instanceof HTMLImageElement) {
+          const preview=image;preview.alt=w.name+' wallpaper preview';
+          preview.style.cssText='display:block;width:100%;height:100%;object-fit:cover';swatch.append(preview);
+        } else {
           const preview=document.createElement('canvas');preview.width=240;preview.height=135;
-          preview.getContext('2d').drawImage(makeWallpaper(w.id),0,0,240,135);
+          preview.getContext('2d').drawImage(image,0,0,240,135);
           preview.style.cssText='display:block;width:100%;height:100%';swatch.append(preview);
         }
         b.append(swatch,h('strong',{text:w.name}),h('small',{text:w.description}));

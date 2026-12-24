@@ -753,7 +753,7 @@ You can also enter a program name directly.
         else await openApp('resume');
         if (desktopOn && link?.ok && link.note) balloon('A note from Rithun', link.note);
       }).catch(() => { if (desktopOn) openApp('resume'); });
-    } else openApp('resume');
+    }
   }
   function leaveDesktop() {
     desktopOn = false;

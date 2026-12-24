@@ -1,7 +1,9 @@
 export const WALLPAPERS=[
   {id:'hill',name:'Classic Hill',description:'The original ITZRICK XP grass landscape.'},
   {id:'hill-lite',name:'Classic Hill Lite',description:'The same grass landscape with fewer grass instances for smoother performance.'},
-  {id:'atlas',name:'Contour Atlas',description:'An ink-blue topographic field drawing.'},
+  {id:'atlas',name:'Contour Atlas',description:'An ink-blue topographic field drawing · Sunset theme.'},
+  {id:'manga',name:'Ink Panels',description:'Black-and-white manga art · Day theme.'},
+  {id:'frieren-cosmos',name:'Blue Hour',description:'Frieren beneath a bright, star-filled sky · Night theme.'},
 ];
 function hillPreview(lite=false){
   const c=document.createElement('canvas');c.width=480;c.height=270;
@@ -33,11 +35,29 @@ function hillPreview(lite=false){
   }
   const vignette=g.createRadialGradient(240,125,65,240,135,300);vignette.addColorStop(0,'#0000');vignette.addColorStop(1,'#081c2630');
   g.fillStyle=vignette;g.fillRect(0,0,480,270);
-  g.fillStyle='rgba(14,39,44,.72)';g.fillRect(12,242,142,18);
-  g.fillStyle='#e7f2dc';g.font='bold 9px Consolas,monospace';g.fillText(lite?'CLASSIC HILL / LITE':'ITZRICK XP / CLASSIC HILL',18,254);
+  if(lite){g.fillStyle='rgba(14,39,44,.72)';g.fillRect(12,242,142,18);g.fillStyle='#e7f2dc';g.font='bold 9px Consolas,monospace';g.fillText('CLASSIC HILL / LITE',18,254);}
   return c;
 }
 const hillCache=hillPreview(false),hillLiteCache=hillPreview(true);
+const imageSources={
+  manga:['local','../assets/wallpapers/ink-panels.jpg'],
+  nagi:['local','../assets/wallpapers/nagi-pitch.png'],
+  'frieren-cosmos':['local','../assets/wallpapers/frieren-cosmos.jpeg'],
+  'frieren-stars':['local','../assets/wallpapers/frieren-stars.jpg'],
+  'manga-collage':['local','../assets/wallpapers/manga-collage.png'],
+  'shrine-drive':['local','../assets/wallpapers/shrine-drive.png'],
+  'unsplash-forest':['remote','https://images.unsplash.com/photo-1541707000-c26e351e8961?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=1920'],
+  'unsplash-mountain':['remote','https://images.unsplash.com/photo-1725663656850-7bc515816fcd?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=1920'],
+  'unsplash-lake':['remote','https://images.unsplash.com/photo-1743653537429-a94889a6fd47?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=1920'],
+};
+const imageCache=new Map();
+function imageWallpaper(id){
+  if(imageCache.has(id))return imageCache.get(id);
+  const [kind,src]=imageSources[id];const img=new Image();
+  if(kind==='remote')img.crossOrigin='anonymous';
+  img.src=kind==='remote'?src:new URL(src,import.meta.url).href;
+  imageCache.set(id,img);return img;
+}
 // Deterministic contour lines from a hand-tuned scalar field using marching squares.
 function atlas(){
   const c=document.createElement('canvas');c.width=1600;c.height=900;
@@ -60,10 +80,7 @@ function atlas(){
   g.strokeStyle='#a9bab32e';g.lineWidth=1;
   for(let x=40;x<1600;x+=80){g.beginPath();g.moveTo(x,0);g.lineTo(x,900);g.stroke();}
   for(let y=40;y<900;y+=80){g.beginPath();g.moveTo(0,y);g.lineTo(1600,y);g.stroke();}
-  g.fillStyle='#14242ce8';g.fillRect(38,774,290,52);
-  g.fillStyle='#cbd4be';g.font='bold 15px Consolas, monospace';g.fillText('ITZRICK / CONTOUR ATLAS',50,795);
-  g.font='11px Consolas, monospace';g.fillText('FIELD STUDY  /  01',50,815);
   return c;
 }
 const atlasCache = atlas();
-export function makeWallpaper(id) { return id==='hill'?hillCache:id==='hill-lite'?hillLiteCache:atlasCache; }
+export function makeWallpaper(id) { return id==='hill'?hillCache:id==='hill-lite'?hillLiteCache:imageSources[id]?imageWallpaper(id):atlasCache; }
