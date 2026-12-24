@@ -2,8 +2,12 @@ export const WALLPAPERS=[
   {id:'hill',name:'Classic Hill',description:'The original ITZRICK XP grass landscape.'},
   {id:'hill-lite',name:'Classic Hill Lite',description:'The same grass landscape with fewer grass instances for smoother performance.'},
   {id:'atlas',name:'Contour Atlas',description:'An ink-blue topographic field drawing · Sunset theme.'},
-  {id:'manga',name:'Ink Panels',description:'Black-and-white manga art · Day theme.'},
-  {id:'frieren-cosmos',name:'Blue Hour',description:'Frieren beneath a bright, star-filled sky · Night theme.'},
+  {id:'manga',name:'Ink Panels',description:'Black-and-white manga art · Day theme.',scope:'desktop'},
+  {id:'frieren-cosmos',name:'Blue Hour',description:'Frieren beneath a bright, star-filled sky · Night theme.',scope:'desktop'},
+  {id:'last-touch',name:'Last Touch',description:'A stadium lights-up moment, suspended above the pitch · Day theme.',scope:'desktop'},
+  {id:'last-touch-mobile',name:'Last Touch · Mobile',description:'The raised hand, stadium glow, and a field-side palette · Day theme.',scope:'mobile'},
+  {id:'stillwater-mobile',name:'Stillwater',description:'A quiet silhouette in silver grass · Day theme.',scope:'mobile'},
+  {id:'launch-window-mobile',name:'Launch Window',description:'A winter road beneath a waiting rocket · Day theme.',scope:'mobile'},
 ];
 function hillPreview(lite=false){
   const c=document.createElement('canvas');c.width=480;c.height=270;
@@ -42,6 +46,10 @@ const hillCache=hillPreview(false),hillLiteCache=hillPreview(true);
 const imageSources={
   manga:['local','../assets/wallpapers/ink-panels.jpg'],
   'frieren-cosmos':['local','../assets/wallpapers/frieren-cosmos.jpeg'],
+  'last-touch':['local','../assets/wallpapers/last-touch-desktop.png'],
+  'last-touch-mobile':['local','../assets/wallpapers/last-touch-mobile.jpeg'],
+  'stillwater-mobile':['local','../assets/wallpapers/blue-hour-mobile.jpeg'],
+  'launch-window-mobile':['local','../assets/wallpapers/launch-window-mobile.jpeg'],
 };
 const imageCache=new Map();
 function imageWallpaper(id){

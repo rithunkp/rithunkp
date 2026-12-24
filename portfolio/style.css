@@ -96,7 +96,7 @@ body { font-family: var(--ui-font); -webkit-font-smoothing: antialiased; }
 
 /* ------------------------------------------------------------ taskbar slab */
 #taskbar {
-  position: fixed; left: 0; right: 0; bottom: 0; height: 40px; z-index: 5;
+  position: fixed; left: 0; right: 0; bottom: 0; height: 48px; z-index: 5;
   display: flex; align-items: stretch;
   background: linear-gradient(180deg, #4b93f6 0%, #2f74ee 6%, #255fdc 16%, #2560dd 52%, #2258d4 82%, #1b49ba 100%);
   box-shadow: 0 -1px 0 #0d2f86, 0 -10px 22px rgba(0,10,40,.28), inset 0 1px 0 #7cb0ff, inset 0 2px 0 rgba(255,255,255,.16);
@@ -108,7 +108,7 @@ body { font-family: var(--ui-font); -webkit-font-smoothing: antialiased; }
 }
 #start {
   position: relative; display: flex; align-items: center; gap: 7px;
-  padding: 0 26px 0 12px; margin: 0; border: 0;
+  padding: 0 30px 0 15px; margin: 0; border: 0;
   border-radius: 0 20px 20px 0;
   color: #fff; font: italic bold 22px/1 var(--title-font); letter-spacing: .3px;
   text-shadow: 1px 1px 2px rgba(0,0,0,.55);
@@ -118,10 +118,10 @@ body { font-family: var(--ui-font); -webkit-font-smoothing: antialiased; }
   box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset -3px 0 5px rgba(0,40,0,.35), inset 0 -2px 3px rgba(0,40,0,.35), 3px 0 7px rgba(0,0,30,.35);
 }
 #start .sicon canvas { width: 24px; height: auto; filter: drop-shadow(1px 1px 1px rgba(0,0,0,.45)); }
-.tasks { display: flex; align-items: center; gap: 4px; padding-left: 10px; }
+.tasks { display: flex; align-items: center; gap: 9px; padding-left: 14px; }
 .task {
-  height: 31px; width: 236px; display: flex; align-items: center; gap: 7px; padding: 0 9px;
-  color: #fff; font: 12px var(--ui-font); text-align: left; white-space: nowrap; overflow: hidden;
+  height: 38px; width: 250px; display: flex; align-items: center; gap: 9px; padding: 0 12px;
+  color: #fff; font: 13px var(--ui-font); text-align: left; white-space: nowrap; overflow: hidden;
   border: 1px solid #1a49b2; border-radius: 3px;
   background: linear-gradient(180deg, #5c9bff 0%, #3c83f5 12%, #3277ee 50%, #2c6fe9 88%, #2766dc 100%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 1px 1px rgba(0,0,40,.25);
@@ -134,13 +134,13 @@ body { font-family: var(--ui-font); -webkit-font-smoothing: antialiased; }
 }
 .ticon16 canvas { width: 18px; height: auto; filter: drop-shadow(0 1px 0 rgba(0,0,40,.5)); }
 .tray {
-  margin-left: auto; display: flex; align-items: center; gap: 9px; padding: 0 16px 0 14px;
+  margin-left: auto; display: flex; align-items: center; gap: 13px; padding: 0 20px 0 18px;
   color: #fff; font: 12px var(--ui-font); text-shadow: 0 1px 0 rgba(0,0,50,.35);
   background: linear-gradient(180deg, #3cb3ff 0%, #18a0f3 7%, #1293e9 30%, #1190e7 60%, #0e84de 90%, #0b75cf 100%);
   border-left: 1px solid #0b4fa6;
   box-shadow: inset 1px 0 0 #63c5ff, inset 0 1px 0 rgba(255,255,255,.35), -2px 0 5px rgba(0,20,60,.25);
 }
-.tico canvas { width: 17px; height: auto; }
+.tico canvas { width: 19px; height: auto; }
 .clock { margin-left: 4px; letter-spacing: .2px; }
 
 /* ------------------------------------------------------------ errors in ?shot */
@@ -257,19 +257,19 @@ html.kz-dragging, html.kz-dragging * { user-select: none !important; -webkit-use
 .task { flex: 0 1 236px; min-width: 44px; width: auto; cursor: inherit; outline: none; }
 .task:hover:not(.active) { background: linear-gradient(180deg, #74aaff 0%, #5094ff 12%, #4686f8 50%, #3f7ff2 88%, #3672e6 100%); }
 .task:focus-visible { outline: 1px dotted #fff; outline-offset: -4px; }
-.tray .tico { display: grid; place-items: center; width: 20px; height: 22px; padding: 0; margin: 0; border: 0; background: none; border-radius: 2px; cursor: inherit; position: relative; outline: none; }
+.tray .tico { display: grid; place-items: center; width: 27px; height: 34px; padding: 0; margin: 0; border: 0; background: none; border-radius: 3px; cursor: inherit; position: relative; outline: none; }
 .tray .tico:hover, .tray .tico.on { background: rgba(255,255,255,.16); }
 .tray .tico:focus-visible { outline: 1px dotted #fff; }
 .tray .tico.dim canvas { opacity: .5; }
 .tray .tico.muted::after { content: ""; position: absolute; right: 1px; bottom: 3px; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle, #ff5a3c 0 55%, #b01c08 60%); box-shadow: 0 0 0 1px #fff; }
 .tray .tico[data-t="fx"] canvas { width: 16px; }
 .tod-shortcuts { display: flex; align-items: center; gap: 3px; margin-right: 2px; }
-.tray .tod-tico { width: 21px; }
+.tray .tod-tico { width: 27px; }
 .clock { outline: none; cursor: inherit; white-space: nowrap; }
 
 /* ------------------------------------------------------------ Start menu */
 .kz-start {
-  position: fixed; left: 0; bottom: 40px; z-index: 30; width: 396px; overflow: hidden;
+  position: fixed; left: 0; bottom: 48px; z-index: 30; width: 396px; overflow: hidden;
   border: 1px solid #0b3a9e; border-bottom: 0; border-radius: 8px 8px 0 0;
   background: #1d5fd6; box-shadow: 3px -2px 16px rgba(0,0,30,.45); font: 12px var(--ui-font);
   animation: kz-rise .14s ease-out;
@@ -415,10 +415,16 @@ html[data-tod="night"] .user-role { color: #a9c4ff; }
 html[data-tod="night"] .clock { color: #d4e2ff; }
 @media (max-width: 767px) { .tod-chooser { margin: 16px 0 0; justify-content: center; } }
 @media (max-width: 767px) {
-  .tray { gap: 4px; padding-left: 7px; padding-right: 8px; }
-  .tod-shortcuts { gap: 2px; margin-right: 1px; }
-  .tray .tod-tico { width: 19px; }
-  .clock { margin-left: 1px; font-size: 10px; letter-spacing: 0; }
+  #taskbar { height: 52px; }
+  #start { flex: 0 0 auto; min-width: 96px; padding: 0 15px 0 11px; font-size: 21px; }
+  .tasks { display: none; }
+  .tray { flex: 1 1 auto; min-width: 0; margin-left: 0; justify-content: space-evenly; gap: 2px; padding: 0 5px; }
+  .tray .tico { flex: 0 0 34px; width: 34px; height: 42px; }
+  .tod-shortcuts { flex: 1 1 auto; justify-content: space-evenly; gap: 2px; margin: 0; }
+  .tray .tod-tico { flex: 0 0 33px; width: 33px; }
+  .tray .tico canvas { width: 20px; }
+  .tray .tod-tico canvas { width: 22px; }
+  .clock { flex: 0 0 auto; margin-left: 0; font-size: 11px; letter-spacing: 0; }
 }
 
 #kz-login { flex-direction: column; background: #5a7edc; }

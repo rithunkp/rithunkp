@@ -21,7 +21,7 @@
 .vault-grid,.wallpaper-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:12px}
 .vault-card,.wallpaper-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:10px;border:1px solid #c6b399;border-radius:4px;background:#fff9ed;color:#362a20;cursor:pointer}
 .vault-medal{color:#91561f;font-size:21px;line-height:1}
-.wallpaper-swatch{display:block;width:100%;aspect-ratio:16/9;border:1px solid #89705a;border-radius:2px;background:repeating-linear-gradient(0deg,#ffffff15 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,#ffffff15 0 1px,transparent 1px 12px),linear-gradient(135deg,#835735,#28201b)}
+.wallpaper-swatch{position:relative;display:block;flex:none;width:100%;height:auto;min-height:0;aspect-ratio:16/9;overflow:hidden;border:1px solid #89705a;border-radius:2px;background:repeating-linear-gradient(0deg,#ffffff15 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,#ffffff15 0 1px,transparent 1px 12px),linear-gradient(135deg,#835735,#28201b)}
 .wallpaper-swatch.hill{background:radial-gradient(ellipse at 20% 23%,#fff 0 10%,transparent 15%),linear-gradient(165deg,#5298e4 0 57%,#679c35 58%,#386920)}
 .wallpaper-card small{color:#625345}
 .studio-app .is-active{font-weight:bold}

@@ -305,7 +305,7 @@ You can also enter a program name directly.
     });
     document.body.appendChild(el);
     const r = el.getBoundingClientRect();
-    const W = innerWidth, H = innerHeight - 40;
+    const W = innerWidth, H = innerHeight - (innerWidth < 768 ? 52 : 48);
     let px = x, py = y;
     if (px + r.width > W) px = anchor ? anchor.getBoundingClientRect().left - r.width + 3 : W - r.width - 2;
     if (py + r.height > H) py = Math.max(2, H - r.height);

@@ -47,6 +47,22 @@ html[data-wallpaper-theme="frieren-cosmos"] {
   --tray-top:#45b1d0; --tray-low:#154365; --bar-text:#e9fbff;
   --lite-top:#1d6585; --lite-low:#123850; --lite-edge:#79d4e7; --lite-ink:#e9fbff;
 }
+html[data-wallpaper-theme="last-touch"],
+html[data-wallpaper-theme="last-touch-mobile"] {
+  --bar-top:#4e9ec1; --bar-mid:#236b96; --bar-low:#17466d; --bar-edge:#102e52;
+  --tray-top:#65b8d4; --tray-low:#1a527c; --bar-text:#f1fbff;
+  --lite-top:#285b7c; --lite-low:#173b5b; --lite-edge:#81c8df; --lite-ink:#effaff;
+}
+html[data-wallpaper-theme="stillwater-mobile"] {
+  --bar-top:#93a9b5; --bar-mid:#506b7b; --bar-low:#344957; --bar-edge:#263741;
+  --tray-top:#aabdc5; --tray-low:#435966; --bar-text:#f4f8fa;
+  --lite-top:#526a78; --lite-low:#344852; --lite-edge:#b1c9d1; --lite-ink:#f1f7f9;
+}
+html[data-wallpaper-theme="launch-window-mobile"] {
+  --bar-top:#73879a; --bar-mid:#3f5368; --bar-low:#26384c; --bar-edge:#192839;
+  --tray-top:#889db0; --tray-low:#33475b; --bar-text:#f5f5ed;
+  --lite-top:#455a6b; --lite-low:#293a4b; --lite-edge:#d18375; --lite-ink:#fff2e8;
+}
 html[data-wallpaper-theme] .titlebar {
   background:linear-gradient(180deg,var(--bar-top),var(--bar-mid) 18%,var(--bar-low) 70%,var(--bar-edge));
   box-shadow:inset 0 1px 0 #ffffff66;

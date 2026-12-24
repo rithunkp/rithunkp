@@ -306,13 +306,13 @@ const ICONS_HERO = [
 ];
 // portrait / phone: two columns the thumb can reach (authored in a 390 x 844 frame)
 const ICONS_GRID = [
-  { key: 'music', label: 'My Music', at: [98, 150], L: D + 700, px: 92, rot: [0.16, -0.42, -0.12] },
-  { key: 'resume', label: 'My Résume', at: [292, 136], L: D + 500, px: 102, rot: [0.10, -0.42, 0.07], sel: true },
-  { key: 'games', label: 'Games', at: [98, 318], L: D + 600, px: 88, rot: [0.42, -0.62, 0.02] },
-  { key: 'contact', label: 'Contact Me', at: [292, 326], L: D + 420, px: 86, rot: [0.12, -0.45, 0.10] },
+  { key: 'music', label: 'My Music', at: [38, 150], L: D + 700, px: 92, rot: [0.16, -0.42, -0.12] },
+  { key: 'resume', label: 'My Résume', at: [262, 136], L: D + 500, px: 102, rot: [0.10, -0.42, 0.07], sel: true },
+  { key: 'games', label: 'Games', at: [78, 300], L: D + 600, px: 88, rot: [0.42, -0.62, 0.02] },
+  { key: 'contact', label: 'Contact Me', at: [292, 346], L: D + 420, px: 86, rot: [0.12, -0.45, 0.10] },
   { key: 'projects', label: 'My Projects', at: [98, 462], clear: 120, px: 116, rot: [0.12, -0.40, -0.04] },
   { key: 'about', label: 'About Me', at: [292, 540], clear: 40, px: 94, rot: [0.10, -0.62, 0.0] },
-  { key: 'bin', label: 'Recycle Bin', at: [116, 706], ground: true, px: 102, rot: [0.03, -0.30, 0.0] },
+  { key: 'bin', label: 'Recycle Bin', at: [126, 706], ground: true, px: 102, rot: [0.03, -0.30, 0.0] },
 ];
 const ICON_APP = { music: 'music', resume: 'resume', games: 'games', contact: 'contact', projects: 'projects', about: 'about', bin: 'recycle' };
 const ICONS = (GRID ? ICONS_GRID.map((ic) => {
@@ -1024,10 +1024,14 @@ function fitWallpaper() {
   const x = Math.min(1, screenAspect / imageAspect), y = Math.min(1, imageAspect / screenAspect);
   wallpaperTexture.repeat.set(x, y); wallpaperTexture.offset.set((1 - x) / 2, (1 - y) / 2); wallpaperTexture.updateMatrix();
 }
-const WALLPAPER_TOD = { atlas: 'sunset', manga: 'day', 'frieren-cosmos': 'night' };
+const WALLPAPER_TOD = {
+  atlas: 'sunset', manga: 'day', 'frieren-cosmos': 'night', 'last-touch': 'day',
+  'last-touch-mobile': 'day', 'stillwater-mobile': 'day', 'launch-window-mobile': 'day',
+};
+const availableWallpapers = WALLPAPERS.filter((w) => !w.scope || w.scope === (MOBILE ? 'mobile' : 'desktop'));
 function setWallpaper(id, { remember = true } = {}) {
   if (id === 'mecha' || id === 'dune' || id === 'lite') id = WALLPAPERS[0].id;
-  if (!WALLPAPERS.some((w) => w.id === id)) id = WALLPAPERS[0].id;
+  if (!availableWallpapers.some((w) => w.id === id)) id = WALLPAPERS[0].id;
   wallpaper = id;
   bloom.enabled = true;
   const hillWallpaper = id === 'hill' || id === 'hill-lite';
@@ -1123,15 +1127,23 @@ let tod = 'day', todFrom = null, todTo = DAY, todT0 = 0;
 const TOD_MS = 1400;
 const todCur = readState();
 function initialTimeOfDay() {
-  // A manually selected theme persists; otherwise use the browser's local clock in three 8-hour blocks.
+  // Classic Hill follows the local clock in three 8-hour blocks on every load.
+  // Image wallpapers keep their authored time-of-day palette.
   try {
-    const wallpaperTime = WALLPAPER_TOD[localStorage.getItem('itzrick.wallpaper')];
+    const savedWallpaper = localStorage.getItem('itzrick.wallpaper');
+    const hour = new Date().getHours();
+    if (savedWallpaper === 'hill' || savedWallpaper === 'hill-lite') {
+      if (hour >= 4 && hour < 12) return 'day';
+      if (hour >= 12 && hour < 20) return 'sunset';
+      return 'night';
+    }
+    const wallpaperTime = WALLPAPER_TOD[savedWallpaper];
     if (wallpaperTime) return wallpaperTime;
     const v = localStorage.getItem('kz.tod'); if (TOD[v]) return v;
   } catch (_) {}
   const hour = new Date().getHours();
-  if (hour >= 6 && hour < 14) return 'day';
-  if (hour >= 14 && hour < 22) return 'sunset';
+  if (hour >= 4 && hour < 12) return 'day';
+  if (hour >= 12 && hour < 20) return 'sunset';
   return 'night';
 }
 function setTimeOfDay(name, { instant = false, remember = true } = {}) {
@@ -1307,7 +1319,7 @@ async function start() {
   cursor.position.copy(CUR_HERO); cursorProxy.position.copy(CUR_HERO);
   let savedWallpaper = WALLPAPERS[0].id;
   try { savedWallpaper = localStorage.getItem('itzrick.wallpaper') || savedWallpaper; } catch (_) {}
-  if (!WALLPAPERS.some((w) => w.id === savedWallpaper)) {
+  if (!availableWallpapers.some((w) => w.id === savedWallpaper)) {
     savedWallpaper = WALLPAPERS[0].id;
     try { localStorage.setItem('itzrick.wallpaper', savedWallpaper); } catch (_) {}
   }
