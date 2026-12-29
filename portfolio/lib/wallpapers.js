@@ -1,4 +1,6 @@
 export const WALLPAPERS=[
+  {id:'hill',name:'Classic Hill',description:'The original ITZRICK XP grass landscape.'},
+  {id:'hill-lite',name:'Classic Hill Lite',description:'The same grass landscape with fewer grass instances for smoother performance.'},
     {id:'pink-lagoon',name:'Pink Lagoon',description:'A rose and tangerine blockworld sunset over still water.',scope:'desktop',image:'/assets/wallpapers/desktop-pink-lagoon.webp',time:'sunset',theme:{'--bar-top':'#d77b78','--bar-mid':'#8d416a','--bar-low':'#412c51','--bar-edge':'#2c213d','--tray-top':'#ef9a80','--tray-low':'#633651','--bar-text':'#fff0f1','--lite-top':'#6c3b5d','--lite-low':'#352343','--lite-edge':'#ef9a80','--lite-ink':'#fff0f1','--luna-blue-1':'#e88a7b','--luna-blue-2':'#b64e5f','--luna-frame':'#79394f','--task-blue':'#984768','--start-green':'#68405a','--chrome-title-top':'#f2ad85','--chrome-title-mid':'#bd5c5b','--chrome-title-low':'#68314e'}},
     {id:'moonlit-citadel',name:'Moonlit Citadel',description:'A blue-lit fortress beneath a clear night sky.',scope:'desktop',image:'/assets/wallpapers/desktop-moonlit-citadel.webp',time:'night',theme:{'--bar-top':'#4b7fa4','--bar-mid':'#285878','--bar-low':'#182e4a','--bar-edge':'#101f37','--tray-top':'#6398b8','--tray-low':'#203c5c','--bar-text':'#e8f5ff','--lite-top':'#294c68','--lite-low':'#172d46','--lite-edge':'#78b1cf','--lite-ink':'#e8f5ff','--luna-blue-1':'#6da6c5','--luna-blue-2':'#356a8e','--luna-frame':'#214760','--task-blue':'#356985','--start-green':'#31566a','--chrome-title-top':'#85bbcf','--chrome-title-mid':'#397e9e','--chrome-title-low':'#203d61'}},
     {id:'emerald-canopy',name:'Emerald Canopy',description:'Bright green treetops and a wide open sky.',scope:'desktop',image:'/assets/wallpapers/desktop-emerald-canopy.webp',time:'day',theme:{'--bar-top':'#79a949','--bar-mid':'#497c38','--bar-low':'#294c30','--bar-edge':'#1c3826','--tray-top':'#9abc62','--tray-low':'#365a2d','--bar-text':'#f2ffe1','--lite-top':'#466a36','--lite-low':'#263f2b','--lite-edge':'#a2c966','--lite-ink':'#f2ffe1','--luna-blue-1':'#91bd61','--luna-blue-2':'#4b843e','--luna-frame':'#315a32','--task-blue':'#4a783c','--start-green':'#5c8338','--chrome-title-top':'#bdd67c','--chrome-title-mid':'#71994b','--chrome-title-low':'#3b5b35'}},
@@ -9,8 +11,44 @@ export const WALLPAPERS=[
     {id:'canopy-river',name:'Canopy River',description:'Sunlit leaves and calm water beneath the trees.',scope:'mobile',image:'/assets/wallpapers/mobile-canopy-river.webp',time:'day',theme:{'--bar-top':'#6e9caa','--bar-mid':'#426f7c','--bar-low':'#294753','--bar-edge':'#1b3440','--tray-top':'#89b8b5','--tray-low':'#31525d','--bar-text':'#edffff','--lite-top':'#3b6872','--lite-low':'#253f4c','--lite-edge':'#9bd0c5','--lite-ink':'#edffff','--luna-blue-1':'#85b8bd','--luna-blue-2':'#4b8996','--luna-frame':'#315d6a','--task-blue':'#4e808b','--start-green':'#47735b','--chrome-title-top':'#a9d0c5','--chrome-title-mid':'#619ba2','--chrome-title-low':'#365967'}}
 ];
 
+function hillPreview(lite=false){
+  const c=document.createElement('canvas');c.width=480;c.height=270;
+  const g=c.getContext('2d'),sky=g.createLinearGradient(0,0,0,190);
+  sky.addColorStop(0,'#3986cc');sky.addColorStop(.58,'#74b4e5');sky.addColorStop(1,'#c5e3ed');
+  g.fillStyle=sky;g.fillRect(0,0,c.width,c.height);
+  const cloud=(x,y,s)=>{
+    g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='rgba(247,250,245,.9)';
+    [[0,12,25],[25,0,29],[55,10,23],[82,15,17]].forEach(([cx,cy,r])=>{g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();});
+    g.fillRect(0,12,84,17);g.restore();
+  };
+  cloud(42,48,.8);cloud(325,72,.62);cloud(202,28,.42);
+  const hill=(color,y,amp,phase)=>{
+    g.beginPath();g.moveTo(0,270);g.lineTo(0,y);
+    for(let x=0;x<=480;x+=8)g.lineTo(x,y+Math.sin(x*.011+phase)*amp+Math.sin(x*.027-phase)*amp*.28);
+    g.lineTo(480,270);g.closePath();g.fillStyle=color;g.fill();
+  };
+  hill('#547f68',157,14,1.1);hill('#377447',181,17,3.2);
+  const ground=g.createLinearGradient(0,155,0,270);ground.addColorStop(0,'#55963b');ground.addColorStop(1,'#174d2b');
+  g.beginPath();g.moveTo(0,270);g.lineTo(0,207);
+  for(let x=0;x<=480;x+=6)g.lineTo(x,207+Math.sin(x*.009+1.7)*25+Math.sin(x*.022)*7);
+  g.lineTo(480,270);g.closePath();g.fillStyle=ground;g.fill();
+  let seed=8317;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const blades=lite?170:760;
+  for(let i=0;i<blades;i++){
+    const x=rnd()*480,y=212+rnd()*64,t=(y-212)/58,h=(4+rnd()*13)*t,w=.6+rnd()*1.1;
+    g.strokeStyle=['#245d32','#347a3d','#79a944','#a4bc57'][Math.floor(rnd()*4)];g.lineWidth=w;
+    g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x-2-rnd()*4,y-h*.55,x-2-rnd()*8,y-h);g.stroke();
+  }
+  const vignette=g.createRadialGradient(240,125,65,240,135,300);vignette.addColorStop(0,'#0000');vignette.addColorStop(1,'#081c2630');
+  g.fillStyle=vignette;g.fillRect(0,0,480,270);
+  if(lite){g.fillStyle='rgba(14,39,44,.72)';g.fillRect(12,242,142,18);g.fillStyle='#e7f2dc';g.font='bold 9px Consolas,monospace';g.fillText('CLASSIC HILL / LITE',18,254);}
+  return c;
+}
+const hillCache=hillPreview(false),hillLiteCache=hillPreview(true);
 const imageCache=new Map();
 export function makeWallpaper(id){
+  if(id==='hill')return hillCache;
+  if(id==='hill-lite')return hillLiteCache;
   if(imageCache.has(id))return imageCache.get(id);
   const wallpaper=WALLPAPERS.find(item=>item.id===id);
   if(!wallpaper?.image)return null;
