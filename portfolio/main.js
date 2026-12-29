@@ -975,7 +975,7 @@ const liteSwitch = document.getElementById('lite-switch');
 const audioToggle = document.getElementById('dune-audio-toggle');
 const duneEffects = document.getElementById('dune-effects');
 const availableWallpapers = WALLPAPERS.filter((w) => !w.scope || w.scope === (MOBILE ? 'mobile' : 'desktop'));
-const defaultWallpaperId = availableWallpapers[0]?.id || WALLPAPERS[0]?.id;
+const defaultWallpaperId = availableWallpapers.find((w) => w.id === 'hill')?.id || availableWallpapers[0]?.id;
 let wallpaper = defaultWallpaperId, wallpaperTexture = null, duneLite = false;
 try { duneLite = localStorage.getItem('itzrick.duneLite') === '1'; } catch (_) {}
 function getWallpaper() { return wallpaper; }
