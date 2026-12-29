@@ -14,7 +14,7 @@ export default {
       for(const w of choices){
         const b=button('',()=>ctx.setWallpaper(w.id),'wallpaper-card'+(current===w.id?' selected':''));
         const swatch=h('span',{class:'wallpaper-swatch '+w.id});
-        const image=makeWallpaper(w.id);
+        const image=makeWallpaper(w.id,{preview:true});
         if(image instanceof HTMLImageElement) {
           const preview=image;preview.alt=w.name+' wallpaper preview';
           const position='50% 58%';
