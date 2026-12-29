@@ -976,7 +976,7 @@ const audioToggle = document.getElementById('dune-audio-toggle');
 const duneEffects = document.getElementById('dune-effects');
 const availableWallpapers = WALLPAPERS.filter((w) => !w.scope || w.scope === (MOBILE ? 'mobile' : 'desktop'));
 const defaultWallpaperId = availableWallpapers.find((w) => w.id === 'hill')?.id || availableWallpapers[0]?.id;
-let wallpaper = defaultWallpaperId, wallpaperTexture = null, duneLite = false;
+let wallpaper = defaultWallpaperId, wallpaperTexture = null, wallpaperImageSource = null, duneLite = false;
 try { duneLite = localStorage.getItem('itzrick.duneLite') === '1'; } catch (_) {}
 function getWallpaper() { return wallpaper; }
 function syncDuneLite({ remember = true } = {}) {
@@ -1019,10 +1019,32 @@ function stampFootprint(e) {
 addEventListener('pointermove', stampFootprint, { passive: true });
 // Match image wallpapers to the viewport without distorting their aspect ratio.
 function fitWallpaper() {
-  if (!wallpaperTexture) return;
-  const image = wallpaperTexture.image;
-  if (!image?.width || !image?.height) return;
+  if (!wallpaperTexture || !wallpaperImageSource?.width || !wallpaperImageSource?.height) return;
+  const image = wallpaperImageSource;
+  const choice = WALLPAPERS.find((item) => item.id === wallpaper);
   const imageAspect = image.width / image.height, screenAspect = view.w / view.h;
+  if (MOBILE && choice?.scope === 'mobile') {
+    const scale = Math.min(1.5, 1080 / Math.max(view.w, view.h));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(view.w * scale));
+    canvas.height = Math.max(1, Math.round(view.h * scale));
+    const context = canvas.getContext('2d');
+    const coverScale = Math.max(canvas.width / image.width, canvas.height / image.height);
+    const coverWidth = image.width * coverScale, coverHeight = image.height * coverScale;
+    context.fillStyle = '#17253b'; context.fillRect(0, 0, canvas.width, canvas.height);
+    context.filter = `blur(${Math.max(12, 20 * scale)}px)`;
+    context.drawImage(image, (canvas.width - coverWidth) / 2, (canvas.height - coverHeight) / 2, coverWidth, coverHeight);
+    context.filter = 'none';
+    context.fillStyle = 'rgba(8, 15, 29, .24)'; context.fillRect(0, 0, canvas.width, canvas.height);
+    const containScale = Math.min(canvas.width / image.width, canvas.height / image.height);
+    const containWidth = image.width * containScale, containHeight = image.height * containScale;
+    context.drawImage(image, (canvas.width - containWidth) / 2, (canvas.height - containHeight) / 2, containWidth, containHeight);
+    wallpaperTexture.image = canvas;
+    wallpaperTexture.repeat.set(1, 1); wallpaperTexture.offset.set(0, 0);
+    wallpaperTexture.needsUpdate = true;
+    return;
+  }
+  wallpaperTexture.image = image;
   const x = Math.min(1, screenAspect / imageAspect), y = Math.min(1, imageAspect / screenAspect);
   wallpaperTexture.repeat.set(x, y); wallpaperTexture.offset.set((1 - x) / 2, (1 - y) / 2); wallpaperTexture.updateMatrix();
 }
@@ -1045,11 +1067,13 @@ function setWallpaper(id, { remember = true } = {}) {
   // Lite keeps the live hill with a sparse grass field.
   grass.count = id === 'hill' ? GRASS_COUNT : Math.max(1, Math.floor(GRASS_COUNT * 0.14));
   if (wallpaperTexture) { wallpaperTexture.dispose(); wallpaperTexture = null; }
+  wallpaperImageSource = null;
   document.documentElement.dataset.wallpaperTheme = id === 'hill' || id === 'hill-lite' ? '' : id;
   if (id !== 'hill' && id !== 'hill-lite') {
     const source = makeWallpaper(id);
     const isCanvas = source instanceof HTMLCanvasElement;
     wallpaperTexture = isCanvas ? new THREE.CanvasTexture(source) : new THREE.Texture(source);
+    if (!isCanvas) wallpaperImageSource = source;
     wallpaperTexture.colorSpace = THREE.SRGBColorSpace; fitWallpaper(); scene.background = wallpaperTexture;
     if (!isCanvas && !source.complete) {
       const activeTexture = wallpaperTexture;
