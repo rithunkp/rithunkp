@@ -17,7 +17,7 @@ export default {
         const image=makeWallpaper(w.id);
         if(image instanceof HTMLImageElement) {
           const preview=image;preview.alt=w.name+' wallpaper preview';
-          const position=w.id==='last-touch-mobile'?'50% 66%':w.id==='stillwater-mobile'?'50% 46%':'50% 58%';
+          const position='50% 58%';
           preview.style.cssText=`position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:${position}`;swatch.append(preview);
         } else {
           const preview=document.createElement('canvas');preview.width=240;preview.height=135;

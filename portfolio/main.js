@@ -974,7 +974,9 @@ const TOD = {
 const liteSwitch = document.getElementById('lite-switch');
 const audioToggle = document.getElementById('dune-audio-toggle');
 const duneEffects = document.getElementById('dune-effects');
-let wallpaper = WALLPAPERS[0].id, wallpaperTexture = null, duneLite = false;
+const availableWallpapers = WALLPAPERS.filter((w) => !w.scope || w.scope === (MOBILE ? 'mobile' : 'desktop'));
+const defaultWallpaperId = availableWallpapers[0]?.id || WALLPAPERS[0]?.id;
+let wallpaper = defaultWallpaperId, wallpaperTexture = null, duneLite = false;
 try { duneLite = localStorage.getItem('itzrick.duneLite') === '1'; } catch (_) {}
 function getWallpaper() { return wallpaper; }
 function syncDuneLite({ remember = true } = {}) {
@@ -1025,15 +1027,12 @@ function fitWallpaper() {
   wallpaperTexture.repeat.set(x, y); wallpaperTexture.offset.set((1 - x) / 2, (1 - y) / 2); wallpaperTexture.updateMatrix();
 }
 const WALLPAPER_TOD = {
-  atlas: 'sunset', manga: 'day', 'frieren-cosmos': 'night', 'last-touch': 'day',
-  'last-touch-mobile': 'day', 'stillwater-mobile': 'day', 'launch-window-mobile': 'day',
   'pink-lagoon': 'sunset', 'moonlit-citadel': 'night', 'emerald-canopy': 'day', 'amber-forest': 'sunset',
   'dusk-rail': 'sunset', 'cavern-glow': 'night', 'blue-pines': 'night', 'canopy-river': 'day',
 };
-const availableWallpapers = WALLPAPERS.filter((w) => !w.scope || w.scope === (MOBILE ? 'mobile' : 'desktop'));
 function setWallpaper(id, { remember = true } = {}) {
-  if (id === 'mecha' || id === 'dune' || id === 'lite') id = WALLPAPERS[0].id;
-  if (!availableWallpapers.some((w) => w.id === id)) id = WALLPAPERS[0].id;
+  if (id === 'mecha' || id === 'dune' || id === 'lite') id = defaultWallpaperId;
+  if (!availableWallpapers.some((w) => w.id === id)) id = defaultWallpaperId;
   wallpaper = id;
   bloom.enabled = true;
   const choice = WALLPAPERS.find((w) => w.id === id);
@@ -1047,7 +1046,6 @@ function setWallpaper(id, { remember = true } = {}) {
   grass.count = id === 'hill' ? GRASS_COUNT : Math.max(1, Math.floor(GRASS_COUNT * 0.14));
   if (wallpaperTexture) { wallpaperTexture.dispose(); wallpaperTexture = null; }
   document.documentElement.dataset.wallpaperTheme = id === 'hill' || id === 'hill-lite' ? '' : id;
-  document.body.classList.toggle('wallpaper-manga', id === 'manga');
   if (id !== 'hill' && id !== 'hill-lite') {
     const source = makeWallpaper(id);
     const isCanvas = source instanceof HTMLCanvasElement;
@@ -1323,10 +1321,10 @@ async function start() {
   camera.position.copy(REST_LIVE); camera.rotation.set(0, 0, 0); camera.updateMatrixWorld();
   cursor.visible = false; cursorProxy.visible = false;
   cursor.position.copy(CUR_HERO); cursorProxy.position.copy(CUR_HERO);
-  let savedWallpaper = WALLPAPERS[0].id;
+  let savedWallpaper = defaultWallpaperId;
   try { savedWallpaper = localStorage.getItem('itzrick.wallpaper') || savedWallpaper; } catch (_) {}
   if (!availableWallpapers.some((w) => w.id === savedWallpaper)) {
-    savedWallpaper = WALLPAPERS[0].id;
+    savedWallpaper = defaultWallpaperId;
     try { localStorage.setItem('itzrick.wallpaper', savedWallpaper); } catch (_) {}
   }
   if (params.has('worm')) { savedWallpaper = 'dune'; duneLite = false; }

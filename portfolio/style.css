@@ -502,7 +502,6 @@ html[data-tod="night"] .clock { color: #d4e2ff; }
 }
 
 /* Warm copper studio palette */
-.wallpaper-manga { filter: grayscale(1) contrast(1.04); }
 :root{--luna-blue-1:#c78b45;--luna-blue-2:#985d29;--luna-frame:#814a22;--task-blue:#945b2b;--start-green:#88602b}
 .titlebar{background:linear-gradient(180deg,#dfac67,#b37838 15%,#885023 65%,#673a19);box-shadow:inset 0 1px 0 #f5d29e}
 .titlebar .title{text-shadow:1px 1px 1px #482710}
