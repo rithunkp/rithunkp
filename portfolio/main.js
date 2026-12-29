@@ -1027,6 +1027,8 @@ function fitWallpaper() {
 const WALLPAPER_TOD = {
   atlas: 'sunset', manga: 'day', 'frieren-cosmos': 'night', 'last-touch': 'day',
   'last-touch-mobile': 'day', 'stillwater-mobile': 'day', 'launch-window-mobile': 'day',
+  'pink-lagoon': 'sunset', 'moonlit-citadel': 'night', 'emerald-canopy': 'day', 'amber-forest': 'sunset',
+  'dusk-rail': 'sunset', 'cavern-glow': 'night', 'blue-pines': 'night', 'canopy-river': 'day',
 };
 const availableWallpapers = WALLPAPERS.filter((w) => !w.scope || w.scope === (MOBILE ? 'mobile' : 'desktop'));
 function setWallpaper(id, { remember = true } = {}) {
@@ -1034,6 +1036,10 @@ function setWallpaper(id, { remember = true } = {}) {
   if (!availableWallpapers.some((w) => w.id === id)) id = WALLPAPERS[0].id;
   wallpaper = id;
   bloom.enabled = true;
+  const choice = WALLPAPERS.find((w) => w.id === id);
+  const themeKeys = ['--bar-top','--bar-mid','--bar-low','--bar-edge','--tray-top','--tray-low','--bar-text','--lite-top','--lite-low','--lite-edge','--lite-ink','--luna-blue-1','--luna-blue-2','--luna-frame','--task-blue','--start-green','--chrome-title-top','--chrome-title-mid','--chrome-title-low'];
+  for (const key of themeKeys) document.documentElement.style.removeProperty(key);
+  for (const [key, value] of Object.entries(choice?.theme || {})) document.documentElement.style.setProperty(key, value);
   const hillWallpaper = id === 'hill' || id === 'hill-lite';
   hillWorld.visible = hillWallpaper; duneWorld.visible = false;
   hillSky.visible = hillWallpaper; hillTerrain.visible = hillWallpaper; grass.visible = hillWallpaper;
