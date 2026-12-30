@@ -8,7 +8,7 @@ Hi, I'm ${name} ("${nick}"), a computer science and AI student based in India.
 
 If you're here to hire, click any of these on the desktop:
 
-  My Résume     my full CV, ready to print or save
+  My Résumé     my full CV, ready to print or save
   My Projects   AI, machine learning and software projects
   Contact Me    send me a message, I'll reply by email
 

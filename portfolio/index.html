@@ -5,16 +5,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rithun K P (Rithun) · AI &amp; Computer Science · ITZRICK XP</title>
-<meta name="description" content="Rithun K P builds AI and computer science projects. Explore his résume, projects and contact information.">
+<meta name="description" content="Rithun K P builds AI and computer science projects. Explore his résumé, projects and contact information.">
 <meta name="author" content="Rithun K P">
 <meta name="theme-color" content="#245edc">
+<link rel="canonical" href="https://itzrick-portfolio.vercel.app/">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://itzrick-portfolio.vercel.app/">
+<meta property="og:image" content="https://itzrick-portfolio.vercel.app/assets/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 3D desktop on a grassy hill with a window that says: Hi, I am Rithun. Want to see my résumé?">
 <meta property="og:site_name" content="ITZRICK XP">
 <meta property="og:title" content="Rithun K P (Rithun) · AI &amp; Computer Science">
-<meta property="og:description" content="Explore Rithun K P’s projects, résume and contact details in an interactive PC desktop.">
-<meta name="twitter:card" content="summary">
+<meta property="og:description" content="Explore Rithun K P’s projects, résumé and contact details in an interactive PC desktop.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Rithun K P (Rithun) · ITZRICK XP">
 <meta name="twitter:description" content="Artificial intelligence, computer science and software engineering.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "url": "https://itzrick-portfolio.vercel.app/", "mainEntity": {"@type": "Person", "name": "Rithun K P", "alternateName": ["Rithun", "itzrick"], "url": "https://itzrick-portfolio.vercel.app/", "image": "https://itzrick-portfolio.vercel.app/pfp.webp", "description": "Computer science and artificial intelligence student building systems around machine learning, intelligent agents and software engineering.", "affiliation": [{"@type": "CollegeOrUniversity", "name": "Amrita Vishwa Vidyapeetham"}, {"@type": "CollegeOrUniversity", "name": "Indian Institute of Technology Madras"}], "award": ["Winner, NitroStack Hackathon (2026)", "Winner, EncryptID Finale, Paradox, IIT Madras (2025)"], "knowsAbout": ["Machine learning", "Multi-agent systems", "Retrieval-augmented generation", "Computer vision", "Software engineering"], "sameAs": ["https://linkedin.com/in/rithun-kp", "https://github.com/rithunkp"]}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23f7f3e6'/%3E%3Crect x='1' y='1' width='6' height='6' fill='%233f86e6'/%3E%3Crect x='9' y='1' width='6' height='6' fill='%2386b8ef'/%3E%3Crect x='12' y='3' width='2' height='2' fill='%23ffd23a'/%3E%3Crect x='1' y='9' width='6' height='6' fill='%234a9f22'/%3E%3Crect x='9' y='9' width='6' height='6' fill='%232f7d22'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="portfolio-effects.css">
@@ -25,14 +32,24 @@
   (function () {
     var q = location.search, mode = 'boot';
     try { if (localStorage.getItem('kz.seen')) mode = 'login'; } catch (_) {}
-    if (/[?&](open|desktop|worm)\b/.test(q)) mode = 'direct';
+    if (/[?&](open|desktop)\b/.test(q)) mode = 'direct';
     if (/[?&]shot\b/.test(q)) mode = 'shot';
     window.__kzMode = mode;
     document.documentElement.className = 'kz-mode-' + mode + (mode === 'boot' || mode === 'direct' ? ' kz-wait' : '');
     if (mode === 'boot') {
-      var skip = function () { if (document.documentElement.classList.contains('kz-mode-boot')) window.__kzSkip = true; };
-      addEventListener('pointerdown', skip, { once: true }); addEventListener('keydown', skip, { once: true });
+      var skip = function (e) {
+        if (e.key === 'Tab' || e.target.closest('.quick-start')) return;
+        if (document.documentElement.classList.contains('kz-mode-boot')) window.__kzSkip = true;
+      };
+      addEventListener('pointerdown', skip); addEventListener('keydown', skip);
     }
+    // "Skip to résumé" works from the first paint: remember the press until the desktop code has loaded
+    addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('.quick-start')) return;
+      window.__kzQuick = true;
+      document.documentElement.classList.add('kz-quick');
+      dispatchEvent(new Event('kz:quick'));
+    });
   })();
   // ?shot: surface every failure visibly so a screenshot can't hide it
   (function () {
@@ -52,23 +69,21 @@
 </script>
 <script type="importmap">
 { "imports": {
-  "three": "./vendor/three/build/three.module.js",
-  "three/addons/": "./vendor/three/examples/jsm/"
+  "three": "./vendor/three-r187/build/three.module.js",
+  "three/addons/": "./vendor/three-r187/examples/jsm/"
 } }
 </script>
-<link rel="modulepreload" href="./vendor/three/build/three.module.js">
+<link rel="modulepreload" href="./vendor/three-r187/build/three.module.js">
 </head>
 <body>
   <canvas id="gl" aria-hidden="true"></canvas>
   <div id="css3d-labels"></div>
   <div id="css3d"></div>
   <canvas id="fx" aria-hidden="true"></canvas>
-  <div id="dune-effects" aria-hidden="true" hidden><div class="sand-drift"></div></div>
   <button id="lite-switch" type="button" hidden>
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14a8 8 0 1 1 14 0H3Z M10 12l4-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Laggy? Change to LITE Wallpaper</span>
   </button>
-  <button id="dune-audio-toggle" type="button" hidden>♪ Sound on</button>
   <div id="taskbar" role="toolbar" aria-label="Taskbar"></div>
   <div id="crt" aria-hidden="true"></div>
 
@@ -82,6 +97,10 @@
       </div>
       <div class="boot-bar" role="progressbar" aria-label="Loading"><div class="boot-blocks"><i></i><i></i><i></i></div></div>
       <div class="boot-diagnostics" aria-hidden="true"><span>ITZRICK / POST</span><span>Initializing desktop</span><span>Loading portfolio services</span></div>
+      <button class="quick-start" type="button">
+        <span class="qs-ico" data-ico="resume" aria-hidden="true"></span>
+        <span class="qs-text"><b>Skip to résumé &amp; projects</b><small>Lite mode · no intro</small></span>
+      </button>
     </div>
     <div class="boot-copy">Copyright © 2026 Rithun K P</div>
     <div class="boot-foot">AI Systems · Portfolio Edition</div>
@@ -105,6 +124,10 @@
           <span class="user-pic"><span class="kz-avatar"></span></span>
           <span class="user-text"><span class="user-name">Rithun K P</span></span>
         </button>
+        <div class="pw-help">
+          <button class="pw-link" id="kz-pw" type="button">Forgot password?</button>
+          <div class="pw-hint" id="kz-pw-hint" role="status"></div>
+        </div>
         <div class="tod-chooser" role="radiogroup" aria-label="Time of day on the hill">
           <button type="button" class="tod-pick" role="radio" data-tod="day" aria-checked="false"><span class="tp-ico" data-ico="sun"></span>Day</button>
           <button type="button" class="tod-pick" role="radio" data-tod="sunset" aria-checked="false"><span class="tp-ico" data-ico="sunset"></span>Sunset</button>
@@ -114,7 +137,10 @@
     </div>
     <div class="login-bot">
       <button class="login-off" id="kz-login-off" type="button"><span class="off-ico"></span>Turn off ITZRICK XP</button>
-      <span class="login-note">After you log on, my résume is one click away.</span>
+      <button class="quick-start" type="button">
+        <span class="qs-ico" data-ico="resume" aria-hidden="true"></span>
+        <span class="qs-text"><b>Skip to résumé &amp; projects</b><small>Lite mode · no intro</small></span>
+      </button>
     </div>
   </div>
 
@@ -135,15 +161,29 @@
     <p>Computer science and artificial intelligence student with a strong academic record and an interest in emerging technologies. I build practical systems around machine learning, intelligent agents and software engineering.</p>
     <nav aria-label="Portfolio">
       <ul>
-        <li><a href="/?open=resume">My résume</a></li>
+        <li><a href="/?open=resume">My résumé</a></li>
         <li><a href="/?open=projects">My projects</a></li>
         <li><a href="/?open=about">About me</a></li>
         <li><a href="/?open=contact">Contact me</a></li>
         <li><a href="/?open=music">My music</a></li>
         <li><a href="https://linkedin.com/in/rithun-kp" rel="me">LinkedIn</a></li>
         <li><a href="mailto:rithunpriyesh@gmail.com">rithunpriyesh@gmail.com</a></li>
+        <li><a href="https://github.com/rithunkp" rel="me">GitHub</a></li>
       </ul>
     </nav>
+    <section aria-label="Projects">
+      <h2>Projects</h2>
+      <ul>
+        <li><a href="/data/projects/downtime-arbiter">Downtime Arbiter</a>: A multi-agent system that schedules industrial machine downtime by negotiating production and maintenance objectives.</li>
+        <li><a href="/data/projects/openadapt">OpenAdapt</a>: An adaptive training system that generates and validates incident-triage environments for language-model agents.</li>
+        <li><a href="/data/projects/github-codebase-rag-assistant">GitHub Codebase RAG Assistant</a>: An assistant that answers questions about a GitHub repository using its indexed source code.</li>
+        <li><a href="/data/projects/deltashot">DeltaShot</a>: A reference-conditioned neural codec for screenshot sequences, designed to reduce redundant bitrate in visual regression storage.</li>
+        <li><a href="/data/projects/recall">Recall</a>: A multi-agent perception prototype that decides which camera frames are worth remembering.</li>
+        <li><a href="/data/projects/urban-complaint-ml">Urban Complaint ML</a>: A municipal complaint analytics and resource planning prototype with a Kerala-focused interface.</li>
+        <li><a href="/data/projects/campus-assistant">Campus Assistant</a>: A gesture-controlled campus kiosk connected to classroom and faculty notification nodes.</li>
+        <li><a href="/data/projects/swaram">Swaram</a>: A multilingual voice campaign platform for event confirmations and follow-ups.</li>
+      </ul>
+    </section>
   </main>
   <noscript>
     <div class="noscript">

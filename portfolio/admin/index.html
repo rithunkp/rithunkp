@@ -127,12 +127,12 @@
               <legend>Contact &amp; links</legend>
               <label>Contact email<input class="xp-input" name="contactEmail" type="email" maxlength="254"></label>
               <label>LinkedIn URL<input class="xp-input" name="linkedin" type="url" inputmode="url" placeholder="https://www.linkedin.com/in/…"></label>
-              <label>Résume PDF URL <small>(optional, leave empty to hide the download)</small><input class="xp-input" name="resumePdfUrl" type="url" inputmode="url" placeholder="https://…/cv.pdf"></label>
+              <label>Résumé PDF URL <small>(optional, leave empty to hide the download)</small><input class="xp-input" name="resumePdfUrl" type="url" inputmode="url" placeholder="https://…/cv.pdf"></label>
             </fieldset>
             <fieldset class="groupbox">
               <legend>When the computer starts</legend>
-              <label>Startup window<select class="xp-select" id="st-featured" name="featured" disabled><option>My Résume</option></select></label>
-              <p class="hint">The PC opens your résume at startup. Recruiter links can open a different window using Open first.</p>
+              <label>Startup window<select class="xp-select" id="st-featured" name="featured" disabled><option>My Résumé</option></select></label>
+              <p class="hint">The PC opens your résumé at startup. Recruiter links can open a different window using Open first.</p>
             </fieldset>
             <fieldset class="groupbox">
               <legend>Music</legend>
@@ -176,7 +176,8 @@
           <fieldset class="groupbox">
             <legend>Approval</legend>
             <label class="chk"><input type="checkbox" id="gb-auto"> Show new entries without my approval</label>
-            <p class="hint">When this is off, a new entry stays hidden until you press Approve. Press <b>Save</b> after changing it. Approve, Hide and Delete below happen straight away.</p>
+            <p class="hint">When this is off, a new entry stays hidden until you press Approve. Press <b>Save</b> after changing it. The buttons below happen straight away.</p>
+            <p class="hint"><b>Plant flag</b> puts an approved entry on the desktop hill as a small flag that shows the name and message. Only entries you pick get one. The hill has room for the newest 20. Flags show on desktop screens, not on phones.</p>
           </fieldset>
           <p class="err pane-err" id="gb-load-err" role="alert"></p>
           <ul class="vlist" id="gb-list" aria-label="Guestbook entries"></ul>
@@ -241,6 +242,7 @@
             <label>Year<input class="xp-input" name="year" maxlength="12" inputmode="numeric"></label>
           </div>
           <datalist id="cat-list"></datalist>
+          <label>Award <small>(optional, shown as a badge)</small><input class="xp-input" name="award" maxlength="40" placeholder="Hackathon winner"></label>
           <label>Short description<textarea class="xp-textarea" name="description" rows="3" maxlength="1200"></textarea></label>
           <label>Cover image URL <small>(optional)</small><input class="xp-input" name="cover" type="url" inputmode="url"></label>
           <div class="grid2">

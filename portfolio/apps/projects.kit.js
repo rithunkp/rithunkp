@@ -386,6 +386,9 @@ export function detectType(p) {
 
 export function fakeUrl(id) { return id ? `http://www.itzrick.xp/projects/${id}` : 'http://www.itzrick.xp/'; }
 
+/** A link that works outside this desktop: it opens the site with this project (or the projects folder) on screen. */
+export function shareUrl(id) { return `${location.origin}/?open=${id ? `project:${id}` : 'projects'}`; }
+
 export function visibleProjects(site) {
   return ((site && site.projects) || []).filter((p) => p && p.visible !== false && p.id);
 }

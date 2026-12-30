@@ -4,13 +4,15 @@ import snakeIcon from '../apps/snake.icon.js';
 import inboxIcon from '../apps/inbox.icon.js';
 import reversiIcon from '../apps/reversi.icon.js';
 import typerIcon from '../apps/typer.icon.js';
+import messengerIcon from '../apps/messenger.icon.js';
+import tasksIcon from '../apps/tasks.icon.js';
 
 const BUILD = {
   about: S.buildMonitor, resume: S.buildDoc, projects: S.buildFolder, music: S.buildCD, contact: S.buildEnvelope,
   games: S.buildJoystick, recycle: S.buildBin, bin: S.buildBin,
   notepad: S.buildNotepad, paint: S.buildPaint, browser: S.buildBrowser, media: S.buildMedia,
   mines: S.buildMines, solitaire: S.buildSolitaire, folder: S.buildFolderPlain,
-  snake: () => S.buildFromRows(snakeIcon), inbox: () => S.buildFromRows(inboxIcon), reversi: () => S.buildFromRows(reversiIcon), typer: () => S.buildFromRows(typerIcon),
+  snake: () => S.buildFromRows(snakeIcon), inbox: () => S.buildFromRows(inboxIcon), reversi: () => S.buildFromRows(reversiIcon), typer: () => S.buildFromRows(typerIcon), messenger: () => S.buildFromRows(messengerIcon), tasks: () => S.buildFromRows(tasksIcon),
   github: S.buildBrowser, vault: S.buildDoc, wallpaper: S.buildPaint, system: S.buildMonitor, recruiter: S.buildEnvelope,
   sun: S.buildSun, net: S.buildNet, speaker: S.buildSpeaker, fx: S.buildFx,
   avatar: S.buildAvatar, logo: S.buildLogo, error: S.buildErrorIcon, info: S.buildInfoIcon,

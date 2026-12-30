@@ -75,7 +75,7 @@ export function createWM(stage) {
       this.dialog = !!def.dialog;
       this.state = 'normal'; this.shown = true; this.closing = false; this.anim = null;
       this.hasStatus = !!def.statusBar;
-      let [cw, ch] = Array.isArray(def.size) ? def.size : [480, 360];
+      let [cw, ch] = opts.size || (Array.isArray(def.size) ? def.size : [480, 360]);
       const [mw, mh] = Array.isArray(def.minSize) ? def.minSize : [Math.min(cw, 240), Math.min(ch, 140)];
       this.min = { w: Math.max(160, mw + 2 * FRAME), h: TITLE_H + mh + FRAME };
       if (stage.mobile) {
@@ -207,6 +207,11 @@ export function createWM(stage) {
         getWallpaper: stage.getWallpaper,
         setWallpaper: stage.setWallpaper,
         isMobile: !!stage.mobile,
+        achieve: stage.achieve,               // (id) unlock an achievement
+        collect: stage.collect,               // (id, item, total) unlock it once `total` different items were seen
+        windows: () => wins.filter((w) => !w.closing && w.id !== 'error'),
+        showWindow: (w) => (w.shown ? focus(w) : w.restore()),
+        crash: (reason) => stage.handlers.crash(reason),
         shield: (on) => setShield(!!on),
         // optional extension: ask for a new content size (CSS px); core clamps it to the screen
         resize: (w, h) => win.setContentSize(w, h),

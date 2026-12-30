@@ -16,7 +16,7 @@ export default {
       panel.replaceChildren();
       if(tab==='General'){
         panel.append(section(resume.name,h('p',{text:resume.tagline}),h('p',{text:resume.summary}),
-          h('p',{class:'studio-muted',text:resume.location}),button('Open Résume',()=>ctx.openApp('resume'))));
+          h('p',{class:'studio-muted',text:resume.location}),button('Open Résumé',()=>ctx.openApp('resume'))));
       }else if(tab==='Skills'){
         for(const g of resume.skills)panel.append(section(g.label,h('p',{text:g.items.join(' · ')})));
       }else if(tab==='Education'){

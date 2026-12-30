@@ -1,0 +1,25 @@
+/* Ask Rithun. Scoped under .app-messenger */
+.app-messenger{display:flex;flex-direction:column;min-height:0;background:#f5efe4;color:#352b24;font:13px/1.45 Tahoma,Arial,sans-serif}
+.app-messenger .im-head{flex:none;display:flex;align-items:center;gap:12px;padding:10px 14px;background:linear-gradient(115deg,#39291f,#65452e 70%,#805435);border-bottom:3px solid #bc824b;color:#fff5e6}
+.app-messenger .im-photo{flex:none;width:44px;height:44px;border:2px solid #fff;border-radius:4px;background:#79502c url("../pfp.webp") center/cover no-repeat;box-shadow:1px 1px 3px #0006}
+.app-messenger .im-head b{display:block;font-size:14px}
+.app-messenger .im-note{color:#e8cfb4;font-size:12px}
+.app-messenger .im-log{flex:1;min-height:0;overflow:auto;margin:10px 10px 0;padding:10px 12px;background:#fff;border:1px solid #c6b399;outline:none;user-select:text;-webkit-user-select:text}
+.app-messenger .im-log:focus-visible{outline:2px solid #84501e;outline-offset:-1px}
+.app-messenger .im-line{margin-bottom:12px}
+.app-messenger .im-who{display:block;color:#6d5d50;font-size:12px}
+.app-messenger .im-line p{margin:1px 0 0 10px;overflow-wrap:anywhere}
+.app-messenger .im-you p{color:#1f4f94}
+.app-messenger .im-typing p{color:#6d5d50;font-style:italic}
+.app-messenger .im-sources{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0 0 10px;color:#6d5d50;font-size:12px}
+.app-messenger .im-source,.app-messenger .im-idea{border:1px solid #c6a273;border-radius:3px;background:#fff6e7;color:#754015;font:12px Tahoma,Arial,sans-serif;padding:3px 8px;cursor:inherit}
+.app-messenger .im-source{font-weight:bold}
+.app-messenger .im-source:hover,.app-messenger .im-idea:hover{background:#f0d9b7}
+.app-messenger .im-source:focus-visible,.app-messenger .im-idea:focus-visible{outline:2px solid #84501e;outline-offset:1px}
+.app-messenger .im-ideas{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:9px 10px 0}
+.app-messenger .im-ideas[hidden]{display:none}
+.app-messenger .im-form{flex:none;display:flex;gap:7px;padding:9px 10px 0}
+.app-messenger .im-input{flex:1;min-width:0;height:27px;font-size:13px}
+.app-messenger .im-send{min-width:70px}
+.app-messenger .im-foot{flex:none;margin:0;padding:6px 10px 8px;color:#6d5d50;font-size:11px}
+@media (pointer:coarse){.app-messenger .im-input{font-size:16px;height:36px}.app-messenger .im-send{height:36px}.app-messenger .im-idea,.app-messenger .im-source{padding:8px 10px}}

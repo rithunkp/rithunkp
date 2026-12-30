@@ -135,7 +135,7 @@ export default {
     async function send() {
       if (sending) return;
       const f = from.value.trim(); const m = message.value.trim();
-      if (!EMAIL_RE.test(f)) return invalid(from, 'Check your email address', 'Type the address Rithun should reply to, like name@company.ie.');
+      if (!EMAIL_RE.test(f)) return invalid(from, 'Check your email address', 'Type the address Rithun should reply to, like name@company.com.');
       if (m.length < 2) return invalid(message, 'Your message is empty', 'Write a line or two, then press Send Message.');
       if (!subject.value.trim()) {
         const r = await msgbox(root, { title: 'Mail', icon: 'question32', text: 'This message has no subject.\nSend it anyway?', buttons: ['Send', 'Cancel'], defaultIndex: 0 });
@@ -161,6 +161,7 @@ export default {
 
       if (res && res.ok) {
         status.set(0, 'Message sent');
+        ctx.achieve('contact');
         ctx.sound && ctx.sound('ding');
         await msgbox(root, { title: 'Message sent', icon: 'info32', text: `Thanks! Your message is on its way to Rithun.\nHe'll reply to ${f}.` });
         subject.value = ''; message.value = ''; count();

@@ -1,9 +1,13 @@
-/* Original PDF viewer */
+/* Résumé viewer */
 .app-resume{display:flex;flex-direction:column;min-height:0}
 .rs-pdf-scroll{position:relative;flex:1;min-height:0;overflow:auto;background:#777;padding:16px;outline:none}
 .rs-pdf-scroll:focus-visible{outline:2px solid #e9b56d;outline-offset:-2px}
-.rs-pdf-page{position:relative;width:max-content;margin:0 auto 16px;background:white;box-shadow:1px 2px 7px #29292999}
-.rs-pdf-page canvas{display:block}
-.rs-pdf-link{position:absolute;display:block}
-.rs-pdf-link:focus-visible,.rs-pdf-link:hover{outline:2px solid #3867ad;background:#3867ad18}
+.rs-pdf-page{position:relative;margin:0 auto 16px;background:white;box-shadow:1px 2px 7px #29292999}
+.rs-pdf-art,.rs-pdf-text{position:absolute;inset:0;display:block;width:100%;height:100%}
+.rs-pdf-art{pointer-events:none;user-select:none;-webkit-user-select:none}
+.rs-pdf-text text{fill:transparent;font-family:"Times New Roman",Times,serif;white-space:pre;cursor:text;user-select:text;-webkit-user-select:text}
+.rs-pdf-text ::selection{background:#3867ad55}
+.rs-pdf-text rect{fill:transparent}
+.rs-pdf-text a:hover rect,.rs-pdf-text a:focus-visible rect{fill:#3867ad18;stroke:#3867ad;stroke-width:1}
+@media(max-width:767px){.rs-pdf-scroll{padding:6px}.app-resume .kx-tool:nth-of-type(-n+3) .kx-tool-label{display:none}}
 .rs-pdf-message{color:white;font:14px Tahoma,Arial,sans-serif}

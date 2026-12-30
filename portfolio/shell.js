@@ -3,6 +3,9 @@
 import { APPS } from './apps/index.js';
 import { iconCanvas } from './lib/icons.js';
 import { paintLogo, paintAvatar } from './lib/boot.js';
+import { award, collect, setReady as setAchievementsReady } from './lib/achievements.js';
+import { showCrash } from './lib/crash.js';
+import { WEATHER } from './lib/weather.js';
 
 const params = new URLSearchParams(location.search);
 const store = {
@@ -13,7 +16,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 const NAMES = {
-  about: 'About Me', resume: 'My Résume', projects: 'My Projects', music: 'My Music', contact: 'Contact Me',
+  about: 'About Me', resume: 'My Résumé', projects: 'My Projects', music: 'My Music', contact: 'Contact Me',
   games: 'Games', recycle: 'Recycle Bin', notepad: 'Notepad', paint: 'Paint', browser: 'ITZRICK Explorer',
   media: 'Media Player', mines: 'Mines', solitaire: 'Solitaire',
 };
@@ -22,6 +25,7 @@ export function createShell(stage, wm) {
   const S = stage.sound;
   const mobile = !!stage.mobile;
   let desktopCb = null;
+  stage.achieve = award; stage.collect = collect;
 
   // ================================================================== core programs
   wm.register({
@@ -32,14 +36,14 @@ export function createShell(stage, wm) {
         <div class="msg">
           <span class="bigicon"></span>
           <div class="msgtext">
-            <p class="lead">Hi, I'm Rithun — AI and computer science.<br>Want to see my résume?</p>
+            <p class="lead">Hi, I'm Rithun — AI and computer science.<br>Want to see my résumé?</p>
             <p class="role"><b>Rithun K P</b> ("Rithun")<br>AI · Computer Science · Software Engineering</p>
           </div>
         </div>
         <div class="row">
           <span class="role">Portfolio desktop ready</span>
           <div class="btns">
-            <button class="xpbtn default hover" id="btn-resume">Open résume</button>
+            <button class="xpbtn default hover" id="btn-resume">Open résumé</button>
             <button class="xpbtn" id="btn-projects">Show me projects</button>
           </div>
         </div>
@@ -82,7 +86,11 @@ Try the following for starters
   vault             Browse achievements
   wallpaper         Choose a desktop background
   recruiter         Open Recruiter Mode
+  ask               Ask the AI about my work
   time / date       Check time/date
+  tasks             Open Task Manager
+  rain / snow       Change the weather (clear stops it)
+  crash             Please do not
   signal            Open the signal receiver
   hire              Open Contact Me
 
@@ -101,7 +109,7 @@ You can also enter a program name directly.
     const x = String(raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
     if (!x) return false;
     const alias = { cv: 'resume', 'my resume': 'resume', work: 'projects', portfolio: 'projects', 'my projects': 'projects', spotify: 'music', play: 'games',
-                    email: 'contact', mail: 'contact', sign: 'guestbook', me: 'about', rithun: 'about', itzrick: 'about', bin: 'recycle', draw: 'paint', notes: 'notepad' };
+                    email: 'contact', mail: 'contact', sign: 'guestbook', me: 'about', rithun: 'about', itzrick: 'about', bin: 'recycle', draw: 'paint', notes: 'notepad', ask: 'messenger', chat: 'messenger', taskmgr: 'tasks', 'task manager': 'tasks' };
     const id = alias[x] || x;
     if (x === 'hire' || x === 'hire me' || x === 'hire itzrick' || x === 'hire rithun') { openApp('contact'); setTimeout(() => balloon('Excellent choice', 'The form is open. Say hello.'), 500); return true; }
     if (id === 'signal') { openApp('signal'); return true; }
@@ -111,8 +119,8 @@ You can also enter a program name directly.
     }
     if (x === 'whoami') { balloon('System identity', 'Rithun K P · ITZRICK XP'); return true; }
     if (x === 'interview') { balloon('Calendar', 'Interview slot available. The calendar is optimistic for once.', () => openApp('contact')); return true; }
-    if (x === 'spice') { balloon('Wallpaper tucked away', 'The Dune Sea is resting for now.'); return true; }
-    if (x === 'reboot the duck') { balloon('Duck service', 'Quack successful. Rubber duck debugging resumed.'); return true; }
+    if (x === 'crash') { crash('someone typed “crash” to see what would happen.'); return true; }
+    if (x === 'rain' || x === 'snow' || x === 'clear') { setSky(x === 'clear' ? 'auto' : x); return true; }
     if (x === 'debug') { openApp('recycle'); balloon('Debug session', 'The suspicious files are in the Recycle Bin.'); return true; }
     if (x === 'coffee') { balloon('Coffee', "Brewing… out of beans. Type 'hire' and I will buy my own."); return true; }
     if (x === 'hello' || x === 'hi' || x === 'hey') { balloon('Hello!', 'Thanks for looking around. The guestbook is in the Start menu.'); return true; }
@@ -133,7 +141,7 @@ You can also enter a program name directly.
         <div class="kz-dialog-btns" style="justify-content:flex-end"><button class="xp-btn default" type="button" data-a="ok">OK</button><button class="xp-btn" type="button" data-a="cancel">Cancel</button></div></div>`;
       root.querySelector('.kz-dialog-ico').appendChild(iconCanvas('folder', 2, { shadow: true }));
       const input = root.querySelector('input');
-      const go = () => { const v = input.value; if (!v.trim()) return; ctx.sound('click'); ctx.close(); runCommand(v); };
+      const go = () => { const v = input.value; if (!v.trim()) return; ctx.sound('click'); ctx.close(); if (runCommand(v)) award('run'); };
       root.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); go(); });
       root.querySelector('[data-a=ok]').addEventListener('click', go);
       root.querySelector('[data-a=cancel]').addEventListener('click', () => ctx.close());
@@ -192,7 +200,7 @@ You can also enter a program name directly.
     { id: 'snake', name: 'Grass Snake', desc: 'Eat apples, grow longer, mind the fence.' },
     { id: 'inbox', name: 'Inbox Zero', desc: 'Break through a wall of unread email.' },
     { id: 'reversi', name: 'Reversi', desc: 'Flip discs and out-think the computer.' },
-    { id: 'typer', name: 'Compile Rush', desc: 'Type the falling headlines before deadline.' },
+    { id: 'typer', name: 'Compile Rush', desc: 'Type the falling code tasks before the deadline.' },
   ];
   wm.register({
     id: 'games', title: 'Games', icon: 'games', size: [600, 360], minSize: [360, 220], statusBar: true, single: true,
@@ -252,14 +260,15 @@ You can also enter a program name directly.
         </fieldset>
         <fieldset class="xp-groupbox"><legend>Effects</legend>
           <label class="xp-check"><input type="checkbox" name="grain" ${fx.grain ? 'checked' : ''}>Film grain</label><br>
-          <label class="xp-check" style="margin-top:6px"><input type="checkbox" name="crt" ${fx.crt ? 'checked' : ''}>CRT scan lines</label>
+          <label class="xp-check" style="margin-top:6px"><input type="checkbox" name="crt" ${fx.crt ? 'checked' : ''}>CRT scan lines</label><br>
+          <label class="xp-check" style="margin-top:6px"><input type="checkbox" name="weatherOn" ${fx.weatherOn ? 'checked' : ''}>Weather effects</label>
         </fieldset>
         <div class="kz-dialog-btns"><button class="xp-btn default" data-b="ok">OK</button><button class="xp-btn" data-b="cancel">Cancel</button><button class="xp-btn" data-b="apply">Apply</button></div>
       </div>`;
       const apply = () => {
         const v = root.querySelector('input[name=tod]:checked');
         if (v) stage.setTimeOfDay(v.value);
-        effects.set({ grain: root.querySelector('[name=grain]').checked, crt: root.querySelector('[name=crt]').checked });
+        effects.set({ grain: root.querySelector('[name=grain]').checked, crt: root.querySelector('[name=crt]').checked, weatherOn: root.querySelector('[name=weatherOn]').checked });
       };
       root.querySelector('[data-b=ok]').addEventListener('click', () => { apply(); ctx.close(); });
       root.querySelector('[data-b=cancel]').addEventListener('click', () => ctx.close());
@@ -268,11 +277,18 @@ You can also enter a program name directly.
   });
 
   // ================================================================== effects (persisted)
+  // weatherOn: are the weather effects on (phones and tablets start without them); sky: which weather
+  const FX_DEFAULTS = { grain: true, crt: false, weatherOn: !mobile, sky: 'auto' };
+  const applyFx = (f) => { stage.setEffects(f); stage.setWeather(f.weatherOn ? f.sky : 'off'); };
   const effects = {
-    get() { try { return { grain: true, crt: false, ...JSON.parse(store.get('kz.fx', '{}')) }; } catch (_) { return { grain: true, crt: false }; } },
-    set(v) { const n = { ...effects.get(), ...v }; store.set('kz.fx', JSON.stringify(n)); stage.setEffects(n); syncFx(); },
+    get() { try { return { ...FX_DEFAULTS, ...JSON.parse(store.get('kz.fx', '{}')) }; } catch (_) { return { ...FX_DEFAULTS }; } },
+    set(v) { const n = { ...effects.get(), ...v }; store.set('kz.fx', JSON.stringify(n)); applyFx(n); syncFx(); },
   };
-  stage.setEffects(effects.get());
+  applyFx(effects.get());
+  function setSky(sky) { // choosing a kind of weather also switches the effects on
+    effects.set({ weatherOn: true, sky });
+    if (sky === 'rain' || sky === 'snow') award('weather');
+  }
 
   // ================================================================== menus (Start menu, context menus, flyouts)
   const openMenus = [];
@@ -400,7 +416,7 @@ You can also enter a program name directly.
   const tickClock = () => {
     const d = new Date();
     clock.textContent = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-    clock.title = d.toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    clock.title = d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     setTimeout(tickClock, 60000 - (d.getSeconds() * 1000 + d.getMilliseconds()) + 20);
   };
   tickClock();
@@ -457,15 +473,20 @@ You can also enter a program name directly.
     tip(btn, () => `Time of day: ${TOD_NAME[btn.dataset.todSet]}`);
   });
   const fxBtn = bar.querySelector('[data-t="fx"]');
-  function syncFx() { const f = effects.get(); fxBtn.classList.toggle('dim', !f.grain && !f.crt); }
+  function syncFx() { const f = effects.get(); fxBtn.classList.toggle('dim', !f.grain && !f.crt && !f.weatherOn); }
   syncFx();
   fxBtn.addEventListener('click', () => popup(fxBtn, (el) => {
     el.classList.add('kz-fxpop');
     const f = effects.get();
     el.innerHTML = `<div class="vol-title">Visual effects</div>
       <label class="xp-check"><input type="checkbox" name="grain" ${f.grain ? 'checked' : ''}>Film grain</label>
-      <label class="xp-check"><input type="checkbox" name="crt" ${f.crt ? 'checked' : ''}>CRT scan lines</label>`;
-    el.querySelectorAll('input').forEach((i) => i.addEventListener('change', () => { S.play('click'); effects.set({ [i.name]: i.checked }); }));
+      <label class="xp-check"><input type="checkbox" name="crt" ${f.crt ? 'checked' : ''}>CRT scan lines</label>
+      <label class="xp-check"><input type="checkbox" name="weatherOn" ${f.weatherOn ? 'checked' : ''}>Weather effects</label>
+      <div class="kz-fx-sky">${WEATHER.map(([v, l]) => `<label class="xp-check"><input type="radio" name="sky" value="${v}" ${f.sky === v ? 'checked' : ''}>${l}</label>`).join('')}</div>`;
+    const sky = el.querySelector('.kz-fx-sky');
+    const syncSky = () => { const on = effects.get().weatherOn; sky.classList.toggle('off', !on); sky.querySelectorAll('input').forEach((i) => { i.disabled = !on; }); };
+    syncSky();
+    el.querySelectorAll('input').forEach((i) => i.addEventListener('change', () => { S.play('click'); if (i.name === 'sky') setSky(i.value); else effects.set({ [i.name]: i.checked }); syncSky(); }));
   }));
   // tooltips (XP yellow)
   let tipEl = null, tipT = 0;
@@ -486,7 +507,7 @@ You can also enter a program name directly.
   }
   tip(bar.querySelector('[data-t="net"]'), 'ITZRICK Net is connected\nSpeed: 56 kbps of pure nostalgia\nSignal: excellent, weather permitting');
   tip(volBtn, () => (S.isMuted() ? 'Volume: muted' : `Volume: ${Math.round(S.getVolume() * 100)}%`));
-  tip(fxBtn, 'Visual effects: film grain and CRT scan lines');
+  tip(fxBtn, 'Visual effects: film grain, CRT scan lines and weather');
   tip(clock, () => clock.title);
   bar.querySelector('[data-t="net"]').addEventListener('click', () => S.play('ding'));
 
@@ -520,15 +541,17 @@ You can also enter a program name directly.
       return b;
     };
     item(left, 'projects', 'My Projects', 'AI and software projects', true);
-    item(left, 'resume', 'My Résume', 'Experience, skills, education', true);
+    item(left, 'resume', 'My Résumé', 'Experience, skills, education', true);
     item(left, 'contact', 'Contact Me', 'Send me a message', true);
-    item(left, 'music', 'My Music', 'What I play while I edit', true);
+    item(left, 'messenger', 'Ask Rithun', 'An AI that knows my CV', true);
+    item(left, 'music', 'My Music', 'What I play while I code', true);
     item(right, 'about', 'About Me');
     right.appendChild(h('div', 'sm-sep'));
     item(right, 'recruiter', 'Recruiter Mode');
     item(right, 'github', 'GitHub Console');
     item(right, 'vault', 'Achievement Vault');
     item(right, 'system', 'System Properties');
+    item(right, 'tasks', 'Task Manager');
     item(right, 'wallpaper', 'Desktop Wallpaper');
     right.appendChild(h('div', 'sm-sep'));
     const g = item(right, 'games', 'Games');
@@ -608,14 +631,64 @@ You can also enter a program name directly.
       { label: 'Refresh', action: () => stage.refreshDesktop && stage.refreshDesktop() },
       'sep',
       { label: 'Time of Day', submenu: [['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']].map(([v, l]) => ({ label: l, radio: true, checked: tod === v, action: () => { stage.setTimeOfDay(v); } })) },
+      { label: 'Weather', submenu: [
+        ...WEATHER.map(([v, l]) => ({ label: l, radio: true, checked: effects.get().weatherOn && effects.get().sky === v, action: () => setSky(v) })),
+        { label: 'Off', radio: true, checked: !effects.get().weatherOn, action: () => effects.set({ weatherOn: false }) },
+      ] },
       'sep',
       { label: 'Desktop Wallpaper', action: () => openApp('wallpaper') },
+      { label: 'Task Manager', action: () => openApp('tasks') },
       { label: 'System Properties', action: () => openApp('system') },
     ], x, y);
   };
   stage.handlers.iconMenu = (app, x, y, open) => {
     menu([{ label: 'Open', bold: true, action: open }, 'sep', { label: 'Properties', action: () => openApp('display') }], x, y);
   };
+
+  // ================================================================== guestbook flags on the hill
+  let flagCard = null;
+  stage.handlers.flagHover = (entry, x, y) => {
+    flagCard?.remove(); flagCard = null;
+    if (!entry || !desktopOn) return;
+    flagCard = h('div', 'flag-card'); flagCard.setAttribute('role', 'status');
+    flagCard.append(h('p', null, entry.msg), h('b', null, [entry.name, entry.from].filter(Boolean).join(', ')));
+    document.body.appendChild(flagCard);
+    const r = flagCard.getBoundingClientRect();
+    flagCard.style.left = Math.round(Math.min(innerWidth - r.width - 8, Math.max(8, x - r.width / 2))) + 'px';
+    flagCard.style.top = Math.round(Math.max(8, y - r.height - 26)) + 'px';
+  };
+  stage.handlers.openFlag = () => openApp('guestbook');
+  async function plantFlags() {
+    if (!stage.hasFlags) return;
+    const r = await fetch('/api/guestbook');
+    if (!r.ok) { console.error('[flags] guestbook', r.status); return; }
+    const { entries } = await r.json();
+    stage.setFlags(entries.filter((e) => e.flag));
+  }
+
+  // ================================================================== achievements that belong to the desktop itself
+  wm.on('open', (win) => {
+    if (win.id === 'resume' || win.id === 'paint') award(win.id);
+    if (win.id === 'signal') award('signal');
+    if (wm.list().filter((w) => w.id !== 'error').length >= 6) award('windows');
+  });
+  (stage.todListeners || (stage.todListeners = [])).push((name) => { if (desktopOn) collect('skies', name, 3); });
+
+  // ================================================================== crash
+  let crashed = false;
+  async function crash(reason) {
+    if (crashed) return;
+    crashed = true; flow++;
+    S.play('crash');
+    const over = showCrash(reason);
+    award('crash');
+    leaveDesktop();
+    desktopCb.hideDesktop();
+    await over;
+    crashed = false;
+    await runBoot();
+  }
+  stage.handlers.crash = crash;
 
   // ================================================================== balloon tip
   let balloonEl = null, balloonT = 0;
@@ -654,26 +727,30 @@ You can also enter a program name directly.
 
   const html = document.documentElement;
   const welcomeScr = document.getElementById('kz-welcome');
-  // boot: ~6.5 s like an old laptop, ~1 s of black, then the Welcome (login) screen. Click / any key skips.
+  let flow = 0; // goes up when another screen takes over, so a boot still waiting knows to stop
+  // boot: ~2.5 s, a blink of black, then the login screen. Click / any key skips.
   async function runBoot() {
+    const ticket = ++flow;
     html.classList.remove('kz-mode-login', 'kz-mode-direct');
     html.classList.add('kz-wait');
     boot.classList.remove('dark');
     showScreen(boot);
     const first = !runBoot.ran; runBoot.ran = true;
-    const BOOT_MS = 6500;
+    const BOOT_MS = 2500;
     const left = first ? BOOT_MS - performance.now() : BOOT_MS;
     const ac = new AbortController();
     const skipped = await new Promise((res) => {
       if (window.__kzSkip || matchMedia('(prefers-reduced-motion: reduce)').matches) return res(true);
-      addEventListener('pointerdown', () => res(true), { signal: ac.signal });
-      addEventListener('keydown', () => res(true), { signal: ac.signal });
+      const skip = (e) => { if (e.key !== 'Tab' && !e.target.closest('.quick-start')) res(true); };
+      addEventListener('pointerdown', skip, { signal: ac.signal });
+      addEventListener('keydown', skip, { signal: ac.signal });
       setTimeout(() => res(false), Math.max(600, left));
     });
     ac.abort();
+    if (ticket !== flow) return;
     window.__kzSkip = false;
     store.set('kz.seen', '1');
-    if (!skipped) { boot.classList.add('dark'); await sleep(1000); }
+    if (!skipped) { boot.classList.add('dark'); await sleep(300); if (ticket !== flow) return; }
     login.classList.add('fade-in');
     showScreen(login);
     await hideScreen(boot, skipped);
@@ -692,6 +769,29 @@ You can also enter a program name directly.
       e.preventDefault(); const n = all[(i + d + all.length) % all.length]; n.focus(); n.click();
     });
   });
+  // "Forgot password?": the hints get less useful until the last one gives up
+  const PW_HINTS = [
+    'It is the usual one.',
+    'You wrote it on a sticky note. The sticky note is on the other monitor.',
+    'It has at least one letter in it. Possibly more.',
+    'You changed it last month and were very proud of it.',
+    'It is not “password”. Someone tries that every day.',
+    'There is no password. Just click the picture.',
+  ];
+  {
+    const link = document.getElementById('kz-pw'), hint = document.getElementById('kz-pw-hint'), tile = document.getElementById('kz-user');
+    let asked = 0, timer = 0;
+    tile.addEventListener('animationend', () => tile.classList.remove('nudge'));
+    link.addEventListener('click', () => {
+      const last = asked >= PW_HINTS.length - 1, text = PW_HINTS[Math.min(asked, PW_HINTS.length - 1)];
+      asked++;
+      S.unlock(); S.play('balloon');
+      hint.replaceChildren(h('b', null, last ? 'All right, the truth' : `Password hint ${asked}`), document.createTextNode(text));
+      hint.style.animation = 'none'; void hint.offsetWidth; hint.style.animation = ''; // replay the pop for each new hint
+      if (last) tile.classList.add('nudge');
+      clearTimeout(timer); timer = setTimeout(() => hint.replaceChildren(), 6000);
+    });
+  }
   function runLogin() {
     return new Promise((res) => {
       showScreen(login);
@@ -700,7 +800,7 @@ You can also enter a program name directly.
       const tile = document.getElementById('kz-user');
       tile.focus({ preventScroll: true });
       const go = async () => {
-        tile.removeEventListener('click', go);
+        tile.onclick = null;
         tile.classList.add('busy');
         S.unlock();
         S.play('startup');
@@ -719,12 +819,29 @@ You can also enter a program name directly.
         await hideScreen(welcomeScr, true);
         res();
       };
-      tile.addEventListener('click', go);
+      tile.onclick = go;
       const off = document.getElementById('kz-login-off');
-      off.onclick = () => { tile.removeEventListener('click', go); turnOff(true); };
+      off.onclick = () => { tile.onclick = null; turnOff(true); };
     });
   }
-  let visitStarted = 0, visitId = '', visitLink = '', visitTimer = 0;
+  // "Skip to résumé" on the boot and login screens: Lite hill for this visit, no intro, both windows open
+  async function runQuick() {
+    flow++;
+    S.unlock();
+    store.set('kz.seen', '1');
+    stage.setWallpaper('hill-lite', { remember: false });
+    document.getElementById('kz-user').onclick = null;
+    desktopCb.showDesktop();
+    enterDesktop({ deep: true });
+    hideScreen(boot, true); hideScreen(login, true);
+    html.classList.remove('kz-wait', 'kz-quick');
+    window.__kzQuick = false;
+    const tiled = !mobile && innerWidth >= 1000, h = innerHeight - 160;
+    const tile = (from, to) => (tiled ? { rect: { x: Math.round(innerWidth * from), y: 24 }, size: [Math.round(innerWidth * (to - from)), h] } : {});
+    await openApp('projects', undefined, tile(0.56, 0.97));
+    await openApp('resume', undefined, tile(0.02, 0.54));
+  }
+  let visitStarted = 0, visitId = '', visitLink = '';
   const visitedApps = new Set();
   function sendVisit(ev) {
     if (!visitId) return;
@@ -742,16 +859,41 @@ You can also enter a program name directly.
     const match = /^\/hi\/([a-z0-9-]+)\/?$/i.exec(location.pathname);
     visitLink = (match?.[1] || params.get('for') || '').toLowerCase().slice(0,32);
     sendVisit('open');
-    visitTimer = setInterval(() => sendVisit('update'), 30000);
-    addEventListener('pagehide', () => { clearInterval(visitTimer); sendVisit('end'); }, {once:true});
+    addEventListener('pagehide', () => sendVisit('end'), {once:true});
+  }
+  // Once per browser: if the full hill draws below ~30 fps here, a balloon offers the Lite one
+  let speedWatch = false;
+  function offerLite() {
+    if (speedWatch || store.get('kz.liteTip')) return;
+    speedWatch = true;
+    const settled = performance.now() + 2500; // opening windows and shader warm-up are not typical frames
+    const frames = [];
+    const stop = stage.onFrame((now, dt) => {
+      if (now < settled || wm.coversDesktop()) return;
+      if (stage.getWallpaper() !== 'hill') { stop(); return; }
+      frames.push(dt);
+      if (frames.length < 60 && now < settled + 5000) return;
+      stop();
+      frames.sort((a, b) => a - b);
+      if (frames[frames.length >> 1] < 34) return;
+      store.set('kz.liteTip', '1');
+      balloon('Running slowly?', 'Click here for the Lite hill: the same view with less grass to draw.', () => stage.setWallpaper('hill-lite'));
+    });
   }
   function enterDesktop({ deep } = {}) {
     desktopOn = true;
     bar.classList.add('on');
     document.documentElement.classList.add('kz-desktop');
     startVisit();
+    offerLite();
+    plantFlags();
+    setAchievementsReady(true);
+    award('hello');
+    if (new Date().getHours() < 5) award('night');
+    collect('skies', stage.getTimeOfDay(), 3);
     if (deep) return;
     const slug = visitLink;
+    if (!slug) openApp('welcome');
     if (slug) {
       fetch('/api/link?s='+encodeURIComponent(slug)).then(r => r.ok ? r.json() : null).then(async link => {
         if (!desktopOn) return;
@@ -764,6 +906,8 @@ You can also enter a program name directly.
   }
   function leaveDesktop() {
     desktopOn = false;
+    setAchievementsReady(false);
+    stage.handlers.flagHover(null);
     closeStart(); closeMenus(0); closePopups(); closeBalloon();
     wm.closeAll();
     bar.classList.remove('on');
@@ -817,6 +961,8 @@ You can also enter a program name directly.
   return {
     async start(cb) {
       desktopCb = cb;
+      addEventListener('kz:quick', runQuick);
+      if (window.__kzQuick) { await runQuick(); return; }
       const mode = window.__kzMode || 'boot';
       if (mode === 'direct') {
         const target = deepLinkTarget();

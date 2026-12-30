@@ -487,6 +487,7 @@ export default {
     function win() {
       if (won) return;
       won = true; finishing = false; stopClock();
+      ctx.achieve('solitaire');
       const t = elapsed();
       if (t >= 30) score += Math.round(700000 / t);
       status('You won!');

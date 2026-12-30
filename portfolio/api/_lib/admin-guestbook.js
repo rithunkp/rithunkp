@@ -1,11 +1,11 @@
 // GET  /api/admin/guestbook                                        -> { entries } everything, newest first (no ipHash)
-// POST /api/admin/guestbook {id, action:'approve'|'hide'|'delete'}  -> { ok:true, entries }
+// POST /api/admin/guestbook {id, action:'approve'|'hide'|'flag'|'unflag'|'delete'}  -> { ok:true, entries }
 import { requireAdmin } from './auth.js';
 import { getDoc, updateDoc } from './store.js';
 import { send, methodNotAllowed, jsonBody, isJson } from './http.js';
 import { EMPTY_GUESTBOOK, adminEntry, listOf, storageError } from './visitors.js';
 
-const ACTIONS = ['approve', 'hide', 'delete'];
+const ACTIONS = ['approve', 'hide', 'flag', 'unflag', 'delete'];
 
 export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') return methodNotAllowed(res, ['GET', 'POST']);
@@ -27,8 +27,9 @@ export default async function handler(req, res) {
       found = i >= 0;
       if (!found) return undefined;
       if (b.action === 'delete') entries.splice(i, 1);
+      else if (b.action === 'flag' || b.action === 'unflag') entries[i] = { ...entries[i], flag: b.action === 'flag' && entries[i].ok === true };
       else {
-        const { hidden, ...rest } = entries[i];
+        const { hidden, flag, ...rest } = entries[i];
         entries[i] = b.action === 'approve' ? { ...rest, ok: true } : { ...rest, ok: false, hidden: true };
       }
       return { entries };

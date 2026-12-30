@@ -110,6 +110,17 @@ const VOICES = {
     [1244.5, 932.33, 783.99, 622.25].forEach((f, i) => tone('sine', f, f, t + i * 0.16, 1.0, 0.06, { a: 0.01 }));
     tone('sine', 155.56, 155.56, t, 2.2, 0.06, { a: 0.3 });
   },
+  // quick blocky climb with a sparkle on top (original)
+  achievement(t) {
+    [392, 523.25, 659.25, 1046.5].forEach((f, i) => { tone('square', f, f, t + i * 0.075, 0.13, 0.045, { q: 3200 }); tone('triangle', f, f, t + i * 0.075, 0.2, 0.11); });
+    [2093, 2637, 3136].forEach((f, i) => tone('sine', f, f, t + 0.3 + i * 0.06, 0.5, 0.03));
+  },
+  fanfare(t) {
+    [[392, 0], [392, 0.12], [523.25, 0.24], [659.25, 0.42], [587.33, 0.6], [783.99, 0.72]].forEach(([f, at]) => { tone('square', f, f, t + at, 0.2, 0.045, { q: 2600 }); tone('triangle', f / 2, f / 2, t + at, 0.24, 0.1); });
+    [523.25, 659.25, 783.99, 1046.5].forEach((f) => tone('triangle', f, f, t + 0.9, 1.1, 0.07));
+    [2093, 2637, 3136, 4186].forEach((f, i) => tone('sine', f, f, t + 0.95 + i * 0.07, 0.6, 0.025));
+  },
+  crash(t) { tone('square', 180, 42, t, 0.55, 0.10, { q: 900 }); noise(t, 0.4, 0.10, { from: 1800, to: 120 }); tone('sawtooth', 65, 61, t + 0.5, 0.7, 0.06, { q: 500 }); },
   balloon(t) { tone('sine', 987.77, 987.77, t, 0.12, 0.08); tone('sine', 1318.5, 1318.5, t + 0.09, 0.22, 0.07); },
 };
 

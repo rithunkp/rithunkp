@@ -5,7 +5,7 @@ import { stat, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const HOST = '127.0.0.1';
@@ -23,6 +23,10 @@ if (!process.env.SESSION_SECRET) {
   console.warn('[dev] WARNING: SESSION_SECRET not set, using a random one (sessions reset on restart)');
 }
 if (!process.env.BLOB_READ_WRITE_TOKEN) console.log('[dev] no BLOB_READ_WRITE_TOKEN: reading/writing data/site.json and dev/.data/*.json on disk');
+
+// The résumé window shows pages made from the PDF: refuse to run on stale ones.
+const cvHash = createHash('sha256').update(await readFile(path.join(ROOT, 'data/Rithun_K_P_CV.pdf'))).digest('hex');
+if (JSON.parse(await readFile(path.join(ROOT, 'data/resume/pages.json'), 'utf8')).pdfHash !== cvHash) throw new Error('data/Rithun_K_P_CV.pdf changed. Run: npm run resume');
 
 // Same rewrites as vercel.json.
 const REWRITES = [

@@ -56,26 +56,10 @@ html[data-wallpaper-theme] .titlebar {
 .tray {background:linear-gradient(var(--tray-top,#d49a51),var(--bar-mid,#975b28) 55%,var(--tray-low,#875022));
   border-color:var(--bar-edge,#563217);color:var(--bar-text,#fff);box-shadow:inset 1px 0 0 #ffffff40,inset 0 1px 0 #ffffff35;
   transition:background 900ms ease,border-color 900ms ease,color 700ms ease;}
-#lite-switch,#dune-audio-toggle {background:linear-gradient(var(--lite-top,#493522),var(--lite-low,#2c2016));
+#lite-switch {background:linear-gradient(var(--lite-top,#493522),var(--lite-low,#2c2016));
   border-color:var(--lite-edge,#9a754b);color:var(--lite-ink,#ffebce);box-shadow:inset 0 1px 0 #ffffff40,0 2px 5px #0005;}
-#lite-switch:hover,#dune-audio-toggle:hover {filter:brightness(1.18);}
-#lite-switch:focus-visible,#dune-audio-toggle:focus-visible {outline-color:var(--lite-ink,#ffebce);}
-
-/* The desert effects are decorative and never intercept desktop input. */
-#dune-effects {position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
-#dune-effects[hidden] {display:none;}
-#dune-effects .sand-drift {
-  position:absolute;inset:-15%;opacity:.16;
-  background-image:radial-gradient(ellipse at center,#ffe2a080 0 1px,transparent 2px),
-    radial-gradient(ellipse at center,#ffd18a65 0 1px,transparent 2px);
-  background-size:83px 39px,137px 71px;background-position:0 0,32px 17px;
-  mask-image:linear-gradient(transparent 25%,#000 65%,#000 90%,transparent);
-  animation:sand-drift 18s linear infinite;
-}
-@keyframes sand-drift {from{transform:translate3d(-25px,7px,0)}to{transform:translate3d(100px,-18px,0)}}
-.sand-ripple {position:absolute;width:18px;height:8px;border:2px solid #ffda9290;border-radius:50%;
-  transform:translate(-50%,-50%);animation:sand-ripple 1.25s ease-out forwards;}
-@keyframes sand-ripple {to{width:190px;height:55px;opacity:0;transform:translate(-50%,-50%)}}
+#lite-switch:hover {filter:brightness(1.18);}
+#lite-switch:focus-visible {outline-color:var(--lite-ink,#ffebce);}
 
 /* The Konami discovery window. */
 .app-signal {background:#172332;color:#e8edf3;font:13px/1.5 var(--ui-font);overflow:auto;}
@@ -97,7 +81,7 @@ html[data-wallpaper-theme] .titlebar {
 .signal-flash {position:fixed;inset:0;z-index:4;pointer-events:none;border:3px solid #a5e8b9;box-shadow:inset 0 0 30px #a5e8b955;animation:signal-flash .65s ease-out forwards;}
 @keyframes signal-flash {to{opacity:0}}
 @media(prefers-reduced-motion:reduce) {
-  #dune-effects .sand-drift,.signal-radar::before {animation:none;}
+  .signal-radar::before {animation:none;}
 
   .signal-flash {display:none;animation:none;}
 }

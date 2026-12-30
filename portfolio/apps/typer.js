@@ -301,6 +301,7 @@ export default {
     }
     function finish() {
       state = 'over'; target = null;
+      if (filed >= 20) ctx.achieve('typer');
       const wpm = wpmNow(), acc = accNow();
       const best = lsGet(LS_BEST, {}), fresh = {};
       if (mode === 'deadline') {
@@ -598,8 +599,8 @@ export default {
         dialog('ready', 'Compile Rush', `
           <div class="ty-front"><div class="ty-front-h">Compile Rush</div><div class="ty-front-s">${modeName()}</div></div>
           <p>Code tasks are entering the queue. Type a task's first letter to lock on, then finish it before it reaches the red deadline line.</p>
-          <p class="ty-dim">${mode === 'sprint' ? 'File as many slips as you can in one minute. The clock starts on your first key.' : 'Three slips past the deadline and the edition is missed.'}</p>
-          <p class="ty-dim">Best so far: <b>${b.score || 0}</b> pts · <b>${b.wpm || 0}</b> WPM${b.sprint ? ` · <b>${b.sprint}</b> slips in a sprint` : ''}</p>`,
+          <p class="ty-dim">${mode === 'sprint' ? 'Clear as many tasks as you can in one minute. The clock starts on your first key.' : 'Miss three tasks and the build fails.'}</p>
+          <p class="ty-dim">Best so far: <b>${b.score || 0}</b> pts · <b>${b.wpm || 0}</b> WPM${b.sprint ? ` · <b>${b.sprint}</b> tasks in a sprint` : ''}</p>`,
         [[mobile ? 'Start' : 'Start (Enter)', start], ['How to play', () => action('howto')]]);
       } else if (state === 'paused') {
         dialog('paused', 'Paused', `
@@ -610,14 +611,14 @@ export default {
       } else {
         const r = result || { wpm: 0, acc: 100, fresh: {} }, sprint = mode === 'sprint';
         const nb = (on) => (on ? ' <span class="ty-new">new best</span>' : '');
-        dialog('over', sprint ? 'Sprint filed' : 'Edition missed', `
-          <div class="ty-front"><div class="ty-front-h">${sprint ? 'Sprint filed' : 'Edition missed'}</div>
-            <div class="ty-front-s">${sprint ? 'Sixty seconds on the wire' : 'Three slips got past the deadline'}</div>
+        dialog('over', sprint ? 'Sprint finished' : 'Build failed', `
+          <div class="ty-front"><div class="ty-front-h">${sprint ? 'Sprint finished' : 'Build failed'}</div>
+            <div class="ty-front-s">${sprint ? 'Sixty seconds of typing' : 'Three tasks got past the deadline'}</div>
             <div class="ty-big"><b>${sprint ? r.wpm : score}</b><span>${sprint ? 'words per minute' : 'points'}</span></div></div>
           <table class="ty-tbl">
-            ${sprint ? `<tr><td>Slips filed</td><td>${filed}${nb(r.fresh.sprint)}</td></tr>` : `<tr><td>Speed</td><td>${r.wpm} WPM${nb(r.fresh.wpm)}</td></tr>`}
+            ${sprint ? `<tr><td>Tasks cleared</td><td>${filed}${nb(r.fresh.sprint)}</td></tr>` : `<tr><td>Speed</td><td>${r.wpm} WPM${nb(r.fresh.wpm)}</td></tr>`}
             <tr><td>Accuracy</td><td>${r.acc}%</td></tr>
-            ${sprint ? `<tr><td>Score</td><td>${score}</td></tr>` : `<tr><td>Slips filed</td><td>${filed}</td></tr><tr><td>Level reached</td><td>${level}</td></tr>`}
+            ${sprint ? `<tr><td>Score</td><td>${score}</td></tr>` : `<tr><td>Tasks cleared</td><td>${filed}</td></tr><tr><td>Level reached</td><td>${level}</td></tr>`}
             <tr><td>Longest streak</td><td>${bestStreak}</td></tr>
             <tr><td>Best ${sprint ? 'speed' : 'score'}</td><td>${sprint ? (b.wpm || 0) + ' WPM' : (b.score || 0) + ' pts'}${nb(sprint ? r.fresh.wpm : r.fresh.score)}</td></tr>
           </table>`,
@@ -633,7 +634,7 @@ export default {
       info('Best scores', `<table class="ty-tbl">
         <tr><td>Best score (deadline mode)</td><td>${b.score ? b.score + ' pts' : '—'}</td></tr>
         <tr><td>Best speed</td><td>${b.wpm ? b.wpm + ' WPM' : '—'}</td></tr>
-        <tr><td>Most slips in a sprint</td><td>${b.sprint || '—'}</td></tr></table>`,
+        <tr><td>Most tasks in a sprint</td><td>${b.sprint || '—'}</td></tr></table>`,
       [['Reset', () => { lsSet(LS_BEST, {}); status(); showBest(); }]]);
     }
     function setMode(m) {
@@ -649,14 +650,14 @@ export default {
       else if (a === 'howto') info('How to play', `
         <p>Code tasks are arriving on the build queue. Type each task before it reaches the red <b>deadline</b> line.</p>
         <ul>
-          <li>Type the <b>first letter</b> of any slip to lock on to it, then type the rest. Capitals do not matter.</li>
-          <li><b>Backspace</b> or <b>Esc</b> lets go of a slip. A wrong key breaks your streak but keeps the lock.</li>
+          <li>Type the <b>first letter</b> of any task to lock on to it, then type the rest. Capitals do not matter.</li>
+          <li><b>Backspace</b> or <b>Esc</b> lets go of a task. A wrong key breaks your streak but keeps the lock.</li>
           <li>Spaces need typing. Hyphens are optional.</li>
-          <li>Every 5 clean slips in a row raises the score multiplier, up to ×6.</li>
+          <li>Every 5 clean tasks in a row raises the score multiplier, up to ×6.</li>
           <li>A gold priority task clears the queue. A blue cooldown task slows everything for 8 seconds.</li>
-          <li><b>Deadline mode:</b> three slips past the line and the edition is missed. Each level is faster, longer and busier.</li>
-          <li><b>60-second sprint</b> (Game menu): file as many slips as you can in a minute, then get your words per minute and accuracy.</li>
-          <li><b>Esc</b> pauses when no slip is locked, <b>F2</b> starts a new game.${mobile ? ' On a phone, tap the wire to bring the keyboard back.' : ''}</li>
+          <li><b>Deadline mode:</b> three tasks past the line and the build fails. Each level is faster, longer and busier.</li>
+          <li><b>60-second sprint</b> (Game menu): clear as many tasks as you can in a minute, then get your words per minute and accuracy.</li>
+          <li><b>Esc</b> pauses when no task is locked, <b>F2</b> starts a new game.${mobile ? ' On a phone, tap the queue to bring the keyboard back.' : ''}</li>
         </ul>`);
       else if (a === 'about') info('About Compile Rush', `<p><b>Compile Rush</b> for ITZRICK XP.</p><p>A coding-themed typing game. The art, the word list and the code are all original.</p>`);
     }

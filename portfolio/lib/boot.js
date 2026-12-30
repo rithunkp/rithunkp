@@ -2,6 +2,7 @@
 import { iconCanvas, voxFor } from './icons.js';
 import { sprite2D } from '../sprites.js';
 import { installCursors } from './cursors.js';
+import { hasWebGL, showSafeMode } from './safe-mode.js';
 installCursors();
 
 // voxel logo: the sprite stacked in depth so it reads as a thick tile while it turns (CSS 3D, compositor-animated)
@@ -46,10 +47,11 @@ export function paintFlag(el, scale = 8) {
 }
 function paintAll() {
   document.querySelectorAll('.kz-flag').forEach((el) => paintFlag(el, 8));
-  document.querySelectorAll('.tp-ico[data-ico]').forEach((el) => { if (!el.firstChild) el.appendChild(iconCanvas(el.dataset.ico, 2, { shadow: true })); });
+  document.querySelectorAll('[data-ico]').forEach((el) => { if (!el.firstChild) el.appendChild(iconCanvas(el.dataset.ico, 2, { shadow: true })); });
   document.querySelectorAll('.kz-logo').forEach((el) => paintLogo(el, el.classList.contains('small') ? 4 : 6));
   document.querySelectorAll('.kz-avatar').forEach((el) => paintAvatar(el));
   const off = document.querySelector('.off-ico');
   if (off && !off.firstChild) off.appendChild(iconCanvas('power', 2, { shadow: false }));
 }
 paintAll();
+if (!hasWebGL) showSafeMode();

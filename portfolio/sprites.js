@@ -169,7 +169,7 @@ export function buildCD() {
   return v;
 }
 
-// ---------------------------------------------------------------- My Résume: page with photo, lines, red badge
+// ---------------------------------------------------------------- My Résumé: page with photo, lines, red badge
 export function buildDoc() {
   const rows = [
     'KKKKKKKKKKKKK.....',

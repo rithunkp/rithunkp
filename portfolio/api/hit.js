@@ -1,4 +1,4 @@
-// POST /api/hit { sid, ev:'open'|'update'|'end', link?, dev?, w?, h?, ref?, zoomed?, fast?, secs?, apps? } -> 204
+// POST /api/hit { sid, ev:'open'|'end', link?, dev?, w?, h?, ref?, zoomed?, fast?, secs?, apps? } -> 204
 // Anonymous visit log. Sent with navigator.sendBeacon, so the JSON may arrive as text/plain.
 // No IP address and no user agent is stored. Bots are skipped, and so is the owner's own browser: it carries
 // the kxp_owner marker that /api/admin/login sets (the session cookie itself is scoped to /api/admin).
@@ -9,7 +9,7 @@ import { EMPTY_LINKS, EMPTY_VISITS, LIMITS, isSlug, isAppId, listOf } from './_l
 
 const SID_RE = /^[A-Za-z0-9_-]{8,40}$/;
 const BOT_RE = /bot|crawl|spider|preview|headless/i;
-const EVENTS = ['open', 'update', 'end'];
+const EVENTS = ['open', 'end'];
 const all = rateLimiter({ limit: 90, windowMs: 60_000 });
 const opens = rateLimiter({ limit: 20, windowMs: 10 * 60_000 });
 

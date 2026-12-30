@@ -1,4 +1,4 @@
-// GET  /api/guestbook -> { entries: [{id, name, from, msg, ts}] } approved entries, newest first (max 100)
+// GET  /api/guestbook -> { entries: [{id, name, from, msg, ts, flag}] } approved entries, newest first (max 100)
 // POST /api/guestbook {name, from?, msg, website (honeypot)} -> { ok:true, pending, entry }
 import { getDoc, getSite, updateDoc } from './_lib/store.js';
 import { send, methodNotAllowed, jsonBody, isJson, sameOrigin } from './_lib/http.js';
@@ -71,7 +71,7 @@ async function list(res) {
   try {
     const entries = listOf(await getDoc('guestbook', EMPTY_GUESTBOOK), 'entries')
       .filter((e) => e && e.ok === true).slice(0, LIMITS.gbPublic).map(publicEntry);
-    send(res, 200, { entries });
+    send(res, 200, { entries }, { 'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=600' });
   } catch (e) {
     console.error('[api/guestbook]', e?.message);
     send(res, 500, { error: 'guestbook_unavailable', entries: [] });

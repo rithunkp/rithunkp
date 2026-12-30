@@ -28,7 +28,7 @@ async function appToken() {
 
 async function viaWebApi(id) {
   const auth = { Authorization: `Bearer ${await appToken()}` };
-  const r = await fetchT(`https://api.spotify.com/v1/playlists/${id}?market=IE`, { headers: auth }, 8000);
+  const r = await fetchT(`https://api.spotify.com/v1/playlists/${id}?market=IN`, { headers: auth }, 8000);
   if (!r.ok) throw new Error(`spotify playlist ${r.status}`);
   const p = await r.json();
   // Newer API responses call the paging object `items`; older ones `tracks`.

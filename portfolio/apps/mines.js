@@ -309,6 +309,7 @@ export default {
     }
     function win() {
       state = 'won'; mood = 'cool'; clearInterval(timerId);
+      ctx.achieve('mines');
       for (let k = 0; k < mine.length; k++) if (mine[k] && mark[k] !== 1) { mark[k] = 1; flags++; }
       ctx.sound && ctx.sound('ding');
       if (level !== 'custom') {

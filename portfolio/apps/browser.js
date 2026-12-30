@@ -2,7 +2,7 @@
 // The real embed URL is never shown in the UI: the address bar and status bar only ever show itzrick.xp URLs.
 import {
   h, setupRoot, menubar, toolbar, statusbar, addressbar, msgbox, popupMenu, iconSVG,
-  embedSrc, fakeUrl, visibleProjects, detectType, openProject, thumbEl,
+  embedSrc, fakeUrl, shareUrl, visibleProjects, detectType, openProject, thumbEl,
 } from './projects.kit.js';
 
 const HOME_URL = 'http://www.itzrick.xp/';
@@ -41,7 +41,7 @@ export default {
         { label: '&Close', action: () => ctx.close() },
       ] },
       { label: '&Edit', items: [
-        { label: '&Copy Address', action: () => copyAddress() },
+        { label: '&Copy Link', action: () => copyLink() },
         { label: '&Find on This Page...', disabled: true },
       ] },
       { label: '&View', items: [
@@ -79,6 +79,7 @@ export default {
       { id: 'home', icon: 'home', title: 'Home', action: () => nav({ kind: 'home' }) },
       '|',
       { id: 'projects', icon: 'folder', label: 'My Projects', action: () => ctx.openApp('projects') },
+      { id: 'share', icon: 'copy', label: 'Copy Link', title: 'Copy a link to this page', action: () => copyLink() },
     ]);
     const addr = addressbar({ icon: 'web', value: HOME_URL, editable: true, onGo: (v) => goAddress(v) });
     const view = h('div', { class: 'br-view' });
@@ -136,9 +137,12 @@ export default {
         view.append(stoppedPage());
       }
     }
-    function copyAddress() {
-      const u = urlOf(cur());
-      if (navigator.clipboard) navigator.clipboard.writeText(u).then(() => setStatus('Address copied')).catch(() => {});
+    async function copyLink() {
+      const p = projectOf(cur());
+      try {
+        await navigator.clipboard.writeText(shareUrl(p?.id));
+        setStatus(p ? `Link to ${p.title} copied` : 'Link to the projects copied');
+      } catch { setStatus('The browser did not allow copying'); }
     }
 
     // ---------------------------------------------------------------- loading state
@@ -184,6 +188,7 @@ export default {
         const p = projectOf(e);
         if (!p) { view.append(errorPage(urlOf(e))); setZone(false); setStatus('Done'); updateButtons(); return; }
         setZone(true);
+        ctx.achieve('project'); ctx.collect('projects', p.id, projects.length);
         const src = embedSrc(p.url);
         frame = h('iframe', {
           class: 'xp-iframe br-frame', title: p.title, src,
@@ -237,7 +242,7 @@ export default {
         const t = detectType(p);
         const card = h('article', { class: 'br-card' });
         const open = () => openFromHere(p);
-        const th = h('button', { class: 'br-card-thumb', type: 'button', 'aria-label': `Open ${p.title}` }, thumbEl(p, 132, 99));
+        const th = h('button', { class: 'br-card-thumb', type: 'button', 'aria-label': `Open ${p.title}` }, thumbEl(p, 136, 85));
         th.addEventListener('click', open);
         th.addEventListener('mouseenter', () => setStatus(fakeUrl(p.id)));
         th.addEventListener('mouseleave', () => setStatus('Done'));
@@ -250,7 +255,7 @@ export default {
       page.append(h('h2', { class: 'br-sec', text: 'Featured projects' }), grid,
         h('h2', { class: 'br-sec', text: 'Elsewhere on this desktop' }),
         h('p', { class: 'br-quick' },
-          link('My Résume', () => ctx.openApp('resume'), 'Open My Résume'), ' · ',
+          link('My Résumé', () => ctx.openApp('resume'), 'Open My Résumé'), ' · ',
           link('About Me', () => ctx.openApp('about'), 'Open About Me'), ' · ',
           link('Contact Me', () => ctx.openApp('contact'), 'Open Mail')),
         h('footer', { class: 'br-foot', text: 'www.itzrick.xp · Best viewed with ITZRICK Explorer at any resolution' }));

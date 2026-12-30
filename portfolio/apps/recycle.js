@@ -5,6 +5,15 @@ const BMP_NOISE = 'BM6\u00a0\u00a0\u00a0\u00a06\u00a0\u00a0(\u00a0\u00a0\u00a0\u
 
 export const FILES = [
   {
+    "name": "Terms_and_Conditions.txt",
+    "icon": "txt",
+    "type": "Text Document",
+    "size": "412 pages",
+    "deleted": "30/12/2026 03:00",
+    "text": "ITZRICK XP / Fictional system humor\n\nTERMS AND CONDITIONS\nVersion 9.4.1 (final) (really final)\nPlease read carefully. Nobody ever has.\n\n1. DEFINITIONS\n\"You\" means you. \"We\" means Rithun, plus a cup of coffee. \"The Desktop\" means this website, which is not a real desktop, no matter how hard you look for the C drive.\n\n2. ACCEPTANCE\nYou accepted these terms by moving your mouse. If you are on a phone, you accepted them by having a thumb.\n\n3. THE GRASS\nYou may look at the grass. You may not mow the grass. There are 260,000 blades and each one was placed with love, or at least with a loop.\n\n4. BUGS\nAny bug you find is a feature. Any feature you find is a surprise to us too.\n\n5. PRIVACY\nWe do not sell your data. We asked around and nobody wanted to buy it.\n\n6. COOKIES\nEaten.\n\n7. ARTIFICIAL INTELLIGENCE\nParts of this site involve AI. Any answer that sounds confident is confident. We make no further claims.\n\n8. SOLITAIRE\nTime spent playing Solitaire during working hours is between you and your manager. We saw nothing.\n\n9. RITHUN.EXE\nDo not end rithun.exe. We cannot stress this enough. You are already thinking about it.\n\n10. WARRANTY\nThis Desktop works on Rithun's machine. This is the full extent of the warranty.\n\n11. LIABILITY\nWe are not responsible for lost productivity, sudden nostalgia, or an urge to buy a beige computer.\n\n12. DISPUTES\nAll disputes will be settled by a game of Reversi. The computer holds grudges.\n\n13. CHANGES TO THESE TERMS\nWe may change these terms at any time, usually at 3 am, with the commit message \"small fix\".\n\n14. CLAUSE FOURTEEN\nThere is no clause fourteen. Please disregard this clause.\n\n15. UNINSTALLING\nUninstalling Rithun is not supported. See Task Manager, where many have tried.\n\n16. FINAL CLAUSE\nCongratulations. You are the first person in history to reach the end of a Terms and Conditions document.\n\nBy reading this far, you agree to interview Rithun.\n\n[X] I agree\n[X] I also agree, but more enthusiastically\n\nTo complete this legally meaningless process, open Contact Me.",
+    "from": "C:\\ITZRICK\\Legal\\Unread"
+  },
+  {
     "name": "model_final_final_v9.txt",
     "icon": "txt",
     "type": "Text Document",
@@ -29,15 +38,6 @@ export const FILES = [
     "size": "1 KB",
     "deleted": "23/12/2026 00:00",
     "text": "ITZRICK XP / Fictional system humor\n\nOne last prompt.\nThe prompt: please make this the last prompt.",
-    "from": "C:\\ITZRICK\\Scratch"
-  },
-  {
-    "name": "git_push_friday.txt",
-    "icon": "txt",
-    "type": "Text Document",
-    "size": "1 KB",
-    "deleted": "23/12/2026 00:00",
-    "text": "ITZRICK XP / Fictional system humor\n\nFriday deployment checklist\n1. Close laptop.\n2. Remember the deployment.\n3. Close laptop again.",
     "from": "C:\\ITZRICK\\Scratch"
   }
 ];
@@ -92,7 +92,7 @@ export default {
     const boxTasks = sideBox({ title: 'Recycle Bin Tasks', items: [] });
     const boxPlaces = sideBox({ title: 'Other Places', items: [
       { icon: 'folder', label: 'My Projects', action: () => ctx.openApp('projects') },
-      { icon: 'doc', label: 'My Résume', action: () => ctx.openApp('resume') },
+      { icon: 'doc', label: 'My Résumé', action: () => ctx.openApp('resume') },
       { icon: 'mail', label: 'Contact Me', action: () => ctx.openApp('contact') },
     ] });
     const boxDetails = sideBox({ title: 'Details', body: h('div') });

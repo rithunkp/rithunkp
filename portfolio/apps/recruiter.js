@@ -12,11 +12,11 @@ export default {
         await ctx.openApp('contact',undefined,rect(w*.52,hgt*.14));
         await ctx.openApp('projects',undefined,rect(w*.42,hgt*.22));
         await ctx.openApp('resume',undefined,rect(w*.05,hgt*.08));
-        status.textContent='Résume, projects and contact are open. Use the taskbar to switch windows.';
+        status.textContent='Résumé, projects and contact are open. Use the taskbar to switch windows.';
       }catch{status.textContent='A window could not open. Try again from Start.';}
       finally{launch.disabled=false;}
     },'xp-btn default');
-    ui.body.append(section('Portfolio workspace',h('p',{text:'Open my Résume, projects and contact form in one step.'}),launch),status);
+    ui.body.append(section('Portfolio workspace',h('p',{text:'Open my Résumé, projects and contact form in one step.'}),launch),status);
     return ui;
   }
 };

@@ -165,6 +165,7 @@ export default {
         const e = { ...data.entry, pending: data.pending === true };
         mine = [e, ...mine.filter((x) => x.id !== e.id)];
         writeMine(mine);
+        ctx.achieve('guestbook');
         if (!e.pending && entries) entries = [data.entry, ...entries];
         msg.value = '';
         count();

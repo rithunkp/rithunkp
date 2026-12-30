@@ -857,7 +857,7 @@ export default {
       const k = E.count(cells);
       result = k.dark > k.light ? 'w' : k.dark < k.light ? 'l' : 'd';
       const counted = !scored;
-      if (counted) { scored = true; stats = readStats(); stats[level][result]++; lsSet(LS_STATS, stats); }
+      if (counted) { scored = true; stats = readStats(); stats[level][result]++; lsSet(LS_STATS, stats); if (result === 'w') ctx.achieve('reversi'); }
       refresh();
       endTimer = later(() => { endTimer = 0; sound(result === 'l' ? 'error' : 'ding'); showResult(counted); }, reduceMotion ? 250 : 620);
     }

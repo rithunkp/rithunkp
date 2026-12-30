@@ -1,6 +1,6 @@
 // ITZRICK XP — core. WebGL world + CSS3D windows/labels + WebGL front layer (window slabs + 3D cursor), one camera.
-// Classic Hill stays on its committed world. Dune is an independent scene that shares the desktop camera and shell.
 import * as THREE from 'three';
+import { hasWebGL } from './lib/safe-mode.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -9,16 +9,18 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import * as W from './world.js';
-import * as DuneWorld from './dune-world.js';
-import { createDuneAudio } from './lib/dune-audio.js';
 import { makeWallpaper, WALLPAPERS } from './lib/wallpapers.js';
 import * as S from './sprites.js';
 import { voxFor, iconImg, spriteURL } from './lib/icons.js';
 import * as Sound from './lib/sound.js';
 import { getSite } from './lib/site.js';
 import { installCursors } from './lib/cursors.js';
+import { createWeather } from './lib/weather.js';
+import { createFlags } from './lib/flags.js';
 import { createWM } from './wm.js';
 import { createShell } from './shell.js';
+
+if (!hasWebGL) throw new Error('WebGL 2 is unavailable, so the desktop cannot start. Safe Mode is on screen instead.');
 
 const params = new URLSearchParams(location.search);
 const SHOT = params.has('shot');
@@ -40,7 +42,6 @@ const DPR_CAP = 1.25;
 let DPR = SHOT ? Number(params.get('dpr') || 2) : Math.min(devicePixelRatio, DPR_CAP);
 const SUN = (params.get('sun') ? new THREE.Vector3(...params.get('sun').split(',').map(Number)) : new THREE.Vector3(-0.80, 0.58, 0.17)).normalize(); // toward the sun: upper-left-front
 const T_SHOT = 4.2;
-const DUNE_STAGE = Math.min(7, Math.max(1, Number(params.get('dunestage')) || 7));
 const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // the hero composition is authored in a 1600 x 1000 frame; other viewports scale it
 const KX = SHOT ? 1 : VW / 1600, KY = SHOT ? 1 : VH / 1000;
@@ -115,12 +116,8 @@ scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xb4d4ff, 0x40702a, params.has('noamb') ? 0 : Number(params.get('hemi') || 0.16));
 scene.add(hemi);
 
-// Classic Hill is restored from the committed Git version. Dune is a separate, switchable scene.
 const hillWorld = new THREE.Group(); hillWorld.name = 'Classic Hill';
-hillWorld.visible = true;
-const duneWorld = new THREE.Group(); duneWorld.name = 'Dune Sea';
-duneWorld.visible = false;
-scene.add(hillWorld, duneWorld);
+scene.add(hillWorld);
 
 const hillSky = W.makeSky(EXPOSURE);
 hillWorld.add(hillSky);
@@ -150,93 +147,6 @@ const GRASS_COUNT = SHOT ? 460000 : PHONE ? Math.round(260000 * Math.min(1, (VW 
 const grass = W.makeGrass({ count: GRASS_COUNT, camZ: D, uniforms: grassU, halfFov: Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * VW / VH * 1.06 });
 hillWorld.add(grass);
 const grassColorCache = W.makeGrassColorCache(renderer, grass, grassU);
-
-const sky = DuneWorld.makeSky(EXPOSURE);
-const duneAudio = createDuneAudio();
-sky.material.uniforms.uShimmer.value = REDUCED_MOTION ? 0 : 1;
-if (DUNE_STAGE === 1) {
-  const grey = DuneWorld.preTone('#777777', EXPOSURE);
-  for (const k of ['uTop', 'uMid', 'uLow', 'uHor', 'uGround', 'uMoonColor']) sky.material.uniforms[k].value.copy(grey);
-  sky.material.uniforms.uMoonOpacity.value = 0; sky.material.uniforms.uSun.value.set(0, -1, 0);
-}
-duneWorld.add(sky);
-const DUNE_CLOUDS = [
-  { sx: 250, sy: 175, px: 1460, L: 24000, seed: 3, aspect: 4.8, haze: 0.15 },
-  { sx: 830, sy: 118, px: 1120, L: 28500, seed: 11, aspect: 5.4, haze: 0.24 },
-  { sx: 1430, sy: 255, px: 1040, L: 33500, seed: 23, aspect: 4.2, haze: 0.38 },
-];
-const clouds = DUNE_CLOUDS.map((c) => {
-  const m = DuneWorld.makeCloud({ seed: c.seed, aspect: c.aspect, haze: c.haze, opacity: 0.64, exposure: EXPOSURE });
-  const p = screenToWorld(c.sx * KX, c.sy * KY, c.L);
-  const sc = (c.px * KS * c.L / D) / (2 * c.aspect);
-  m.position.copy(p); m.scale.setScalar(sc); m.lookAt(camera.position);
-  m.visible = DUNE_STAGE >= 3;
-  duneWorld.add(m);
-  return m;
-});
-const FOOT_BOUNDS = new THREE.Vector4(-21000, -30000, 42000, 31800);
-const footprintBlank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat);
-footprintBlank.needsUpdate = true;
-footprintBlank.colorSpace = THREE.NoColorSpace;
-const footprintTargets = [0, 1].map(() => new THREE.WebGLRenderTarget(512, 512, {
-  minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat,
-  type: THREE.UnsignedByteType, depthBuffer: false, stencilBuffer: false,
-}));
-for (const target of footprintTargets) {
-  target.texture.colorSpace = THREE.NoColorSpace;
-  renderer.setRenderTarget(target); renderer.clear(true, true, true);
-}
-renderer.setRenderTarget(null);
-const footprintSimUniforms = {
-  uPrevious: { value: footprintTargets[0].texture },
-  uCursor: { value: new THREE.Vector2(-2, -2) },
-  uStamp: { value: 0 }, uDelta: { value: 0.016 },
-};
-const footprintSimMaterial = new THREE.ShaderMaterial({
-  uniforms: footprintSimUniforms, depthTest: false, depthWrite: false,
-  vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader: 'uniform sampler2D uPrevious;uniform vec2 uCursor;uniform float uStamp,uDelta;varying vec2 vUv;void main(){float old=texture2D(uPrevious,vUv).r*exp(-uDelta/2.66);float d=length((vUv-uCursor)*vec2(1.0,0.76));float dent=(1.0-smoothstep(0.0025,0.007,d))*uStamp;float value=max(old,dent);gl_FragColor=vec4(value,value,value,1.0);}',
-});
-const footprintSimScene = new THREE.Scene();
-const footprintSimCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-footprintSimScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), footprintSimMaterial));
-let footprintFront = 0, footprintStamp = 0, footprintLast = performance.now(), footprintLastRender = 0;
-const footprintUv = new THREE.Vector2(-2, -2);
-function updateFootprintTexture(now = performance.now()) {
-  if (now - footprintLastRender < 50 && footprintStamp < 0.1) return;
-  footprintSimUniforms.uPrevious.value = footprintTargets[footprintFront].texture;
-  footprintSimUniforms.uCursor.value.copy(footprintUv);
-  footprintSimUniforms.uStamp.value = footprintStamp;
-  footprintSimUniforms.uDelta.value = Math.min(0.2, Math.max(0.001, (now - footprintLast) / 1000));
-  footprintLast = now; footprintLastRender = now;
-  const next = 1 - footprintFront;
-  renderer.setRenderTarget(footprintTargets[next]); renderer.render(footprintSimScene, footprintSimCamera); renderer.setRenderTarget(null);
-  footprintFront = next; sandU.uFootprints.value = footprintTargets[footprintFront].texture; footprintStamp = 0;
-}const sandU = {
-  uSandNear: { value: DuneWorld.preTone('#F2C185', EXPOSURE) },
-  uSandMid: { value: DuneWorld.preTone('#D98A4B', EXPOSURE) },
-  uSandFar: { value: DuneWorld.preTone('#6E3324', EXPOSURE) },
-  uSandTrough: { value: DuneWorld.preTone('#3E1F22', EXPOSURE) },
-  uLite: { value: 0 }, uMotion: { value: REDUCED_MOTION ? 0 : 1 },
-  uFootWorld: { value: new THREE.Vector2(-99999,-99999) }, uFootTime: { value: 0 },
-  uFootprints: { value: footprintBlank },
-  uFootBounds: { value: FOOT_BOUNDS },
-  uTime: { value: 0 },
-};
-const terrain = DuneWorld.makeTerrain(sandU);
-const mesas = DuneWorld.makeMesas();
-mesas.visible = DUNE_STAGE >= 4;
-const duneMarkers = DuneWorld.makeMarkers();
-duneWorld.add(terrain, mesas, duneMarkers.group, duneMarkers.shadow);
-const DUST_COUNT = 1800;
-const sandDrift = DuneWorld.makeSandDrift({ count: DUST_COUNT });
-const crestRibbons = DuneWorld.makeCrestRibbons({ count: 150 });
-duneWorld.add(sandDrift, crestRibbons);
-const dunePulse = DuneWorld.makeDunePulse();
-dunePulse.visible = false;
-duneWorld.add(dunePulse);
-const leviathan = DuneWorld.makeLeviathan();
-duneWorld.add(leviathan.group);
 
 // ------------------------------------------------------------------ voxel helpers
 const voxGeo = new RoundedBoxGeometry(1, 1, 1, 2, 0.06);
@@ -293,21 +203,21 @@ const cssScene = new THREE.Scene();
 // ------------------------------------------------------------------ desktop icons
 // at = screen px of the icon centre in the hero frame; px = on-screen width.
 // Sky icons give a view depth L; ground-level icons give a clearance above the turf and the depth is solved.
-// My Résume and My Projects are the two things a recruiter came for, so they are the biggest icons on the hill;
+// My Résumé and My Projects are the two things a recruiter came for, so they are the biggest icons on the hill;
 // the rest are a little smaller than they were so those two read first.
 const ICONS_HERO = [
   { key: 'music', label: 'My Music', at: [296, 222], L: D + 900, px: 156, rot: [0.16, -0.42, -0.12] },
-  { key: 'resume', label: 'My Résume', at: [1050, 190], L: D + 560, px: 172, rot: [0.10, -0.42, 0.07], sel: true },
+  { key: 'resume', label: 'My Résumé', at: [1050, 190], L: D + 560, px: 172, rot: [0.10, -0.42, 0.07], sel: true },
   { key: 'games', label: 'Games', at: [1330, 212], L: D + 720, px: 138, rot: [0.42, -0.62, 0.02] },
   { key: 'contact', label: 'Contact Me', at: [1392, 444], L: D + 380, px: 138, rot: [0.12, -0.45, 0.10] },
-  { key: 'projects', label: 'My Projects', at: [292, 540], clear: 150, px: 216, rot: [0.12, -0.40, -0.04] },
+  { key: 'projects', label: 'My Projects', at: [292, 505], clear: 168, px: 216, rot: [0.12, -0.40, -0.04] },
   { key: 'about', label: 'About Me', at: [1306, 708], clear: 34, px: 164, rot: [0.10, -0.62, 0.0] },
   { key: 'bin', label: 'Recycle Bin', at: [190, 914], ground: true, px: 170, rot: [0.03, -0.30, 0.0] },
 ];
 // portrait / phone: two columns the thumb can reach (authored in a 390 x 844 frame)
 const ICONS_GRID = [
   { key: 'music', label: 'My Music', at: [38, 150], L: D + 700, px: 92, rot: [0.16, -0.42, -0.12] },
-  { key: 'resume', label: 'My Résume', at: [262, 136], L: D + 500, px: 102, rot: [0.10, -0.42, 0.07], sel: true },
+  { key: 'resume', label: 'My Résumé', at: [262, 136], L: D + 500, px: 102, rot: [0.10, -0.42, 0.07], sel: true },
   { key: 'games', label: 'Games', at: [78, 300], L: D + 600, px: 88, rot: [0.42, -0.62, 0.02] },
   { key: 'contact', label: 'Contact Me', at: [292, 346], L: D + 420, px: 86, rot: [0.12, -0.45, 0.10] },
   { key: 'projects', label: 'My Projects', at: [98, 462], clear: 120, px: 116, rot: [0.12, -0.40, -0.04] },
@@ -522,9 +432,25 @@ function deskToWorld(sx, sy, z, out = deskOut) {
 }
 const desk = { scaleAt: (z) => (D - z) / D };
 
+// ------------------------------------------------------------------ guestbook flags (desktop view only): where their
+// poles stand, in screen points of the live 1600 x 1000 camera, clear of icons and labels; filled in this order
+const HAS_FLAGS = !MOBILE && !GRID;
+camera.position.copy(REST_LIVE); camera.rotation.set(0, 0, 0); camera.updateMatrixWorld();
+const FLAG_SPOTS = !HAS_FLAGS ? [] : [
+  [620, 700], [980, 740], [800, 620], [470, 840], [1080, 880], [540, 600], [1060, 630], [760, 850], [420, 700], [920, 900],
+  [680, 560], [900, 550], [610, 915], [1440, 760], [860, 760], [480, 540], [1030, 540], [1400, 900], [700, 780], [1520, 650],
+].map(([sx, sy]) => {
+  const x = sx * KX, y = sy * KY, L = solveGroundDepth(x, y);
+  const pos = screenToWorld(x, y, L); pos.y = W.groundY(pos.x, pos.z);
+  const px = (26 + 62 * Math.max(0, (sy - 450) / 450)) * KS; // on-screen height
+  return { pos, size: (px * L / D) / 15 };
+});
+placeShotCamera();
+const flags = createFlags({ scene, spots: FLAG_SPOTS, boxGeo, material: plastic({ roughness: 0.9, clearcoat: 0 }), shadowTwin, proxyMat, pickLayer: LAYER_PICK, still: REDUCED_MOTION });
+
 // ------------------------------------------------------------------ stage API (wm.js / shell.js)
 const frameHooks = new Set();
-const handlers = { openIcon: null, desktopMenu: null, desktopClick: null, iconMenu: null };
+const handlers = { openIcon: null, desktopMenu: null, desktopClick: null, iconMenu: null, flagHover: null, openFlag: null };
 const stage = {
   THREE, CSS3DObject, camera, scene, fxScene, cssScene, D, view, rest: REST_LIVE, shot: SHOT,
   mobile: MOBILE, touch: IS_TOUCH, phone: PHONE,
@@ -532,16 +458,18 @@ const stage = {
   deskToWorld, desk, markFx, markCss, markShadow,
   onFrame(fn) { frameHooks.add(fn); return () => frameHooks.delete(fn); },
   sound: Sound, icon: iconImg, site: getSite, handlers,
-  iconFrom, selectIcon, setPaused, setHold, setTimeOfDay, setEffects, renderOnce, getWallpaper, setWallpaper,
+  iconFrom, selectIcon, setPaused, setHold, setTimeOfDay, setEffects, renderOnce, getWallpaper, setWallpaper, setWeather: (mode) => weather.setMode(mode), hasFlags: HAS_FLAGS, setFlags(entries) { flags.set(entries); markShadow(); },
   get dpr() { return DPR; },
 };
+
+const weather = createWeather({ scene, view, mobile: MOBILE, still: REDUCED_MOTION });
 
 // ------------------------------------------------------------------ window manager + shell
 const wm = createWM(stage);
 stage.wm = wm;
 const shell = createShell(stage, wm);
 
-// cursor aim (hero frame): tip on the line of sight from the hero camera to the welcome dialog's "Open résume" button;
+// cursor aim (hero frame): tip on the line of sight from the hero camera to the welcome dialog's "Open résumé" button;
 // slide it toward the camera until its tail clears the turf (it floats, it doesn't stab the ground)
 const aim = wm.measure('welcome', '#btn-resume');
 const btnLocal = new THREE.Vector3(aim.rect.left + aim.rect.width * 0.60 - aim.w / 2, aim.h / 2 - (aim.rect.top + aim.rect.height * 0.80), 0);
@@ -567,94 +495,12 @@ for (; CUR_Z < 900; CUR_Z += 10) if (placeCursor(CUR_Z) > 16) break;
 const CUR_HERO = cursor.position.clone();
 
 // ------------------------------------------------------------------ frame update
-let duneNextEvent = 40 + Math.random() * 50, duneEventStart = -100;
-let wormStart = -1, wormPoint = null, wormCooldownUntil = 0, wormAudioPlayed = false, wormImpactPlayed = false;
-const wormTaps = [];
-function beginWorm(point) {
-  if (!point || DUNE_STAGE < 6 || duneLite || wallpaper !== 'dune') return false;
-  const now = T_SHOT + (performance.now() - t0) / 1000;
-  if (performance.now() < wormCooldownUntil) return false;
-  wormPoint = point.clone(); wormStart = now - T_SHOT; wormCooldownUntil = performance.now() + 45000; wormAudioPlayed = false; wormImpactPlayed = false;
-  duneAudio.resume().then(() => duneAudio.transient('rumble'));
-  return true;
-}
-function noteWormTap(e, point) {
-  if (!point || DUNE_STAGE < 6 || duneLite || e.button !== 0) return;
-  const now = performance.now();
-  if (now < wormCooldownUntil) return;
-  const prev = wormTaps.at(-1);
-  if (prev && (now - prev < 250 || now - prev > 900)) wormTaps.length = 0;
-  wormTaps.push(now);
-  while (wormTaps.length > 5) wormTaps.shift();
-  if (wormTaps.length < 4) return;
-  const times = wormTaps.slice(-4), gaps = times.slice(1).map((v, i) => v - times[i]).sort((a, b) => a - b);
-  const median = gaps[1];
-  if (gaps.every((gap) => Math.abs(gap - median) <= median * 0.2)) { beginWorm(point); wormTaps.length = 0; }
-}
-function wormDebugTrigger() {
-  const point = bareSandPoint({ target: document.body, clientX: view.w * 0.5, clientY: view.h * 0.72 }) ||
-    new THREE.Vector3(0, DuneWorld.groundY(0, -10500), -10500);
-  return beginWorm(point);
-}
-if (params.has('fps')) window.__duneDiagnostics = () => ({ stage: DUNE_STAGE, wallpaper, lite: duneLite, wormStart, wormPoint: wormPoint?.toArray() || null, wormAge: wormPoint ? T_SHOT + (performance.now() - t0) / 1000 - T_SHOT - wormStart : null, visible: leviathan.group.visible, segments: leviathan.plates.length, pulse:dunePulse.visible,pulseEvent:dunePulse.material.uniforms.uEvent.value,next:duneNextEvent,eventStart:duneEventStart,elapsed:T_SHOT+(performance.now()-t0)/1000-T_SHOT });
-if (params.has('fps')) window.__duneDebugShowWorm = () => {wormPoint=new THREE.Vector3(0,DuneWorld.groundY(0,-10500),-10500);wormStart=(performance.now()-t0)/1000-6.2;wormCooldownUntil=performance.now()+45000;return true;};
-if (params.has('fps')) window.__duneFootProbe = (x, y) => { const e={target:document.body,clientX:x,clientY:y};const p=bareSandPoint(e);stampFootprint(e);return {point:p?.toArray()||null,stamp:footprintStamp,uv:footprintUv.toArray()}; };
-if (params.has('fps')) window.__duneFootPixel = (u,v) => {const pixel=new Uint8Array(4);renderer.readRenderTargetPixels(footprintTargets[footprintFront],Math.floor(u*512),Math.floor(v*512),1,1,pixel);return [...pixel];};
-if (params.has('worm')) window.__itzrickWorm = wormDebugTrigger;
 function update(t) {
+  if (REDUCED_MOTION) t = T_SHOT; // the hill, grass and icons hold one pose
   grassU.uTime.value = t;
-  sandU.uTime.value = t;
-  sky.material.uniforms.uTime.value = t;
-  clouds.forEach(c => { c.material.uniforms.uTime.value = t; });
-  sandDrift.material.uniforms.uTime.value = t;
-  sandDrift.material.uniforms.uDpr.value = DPR;
-  const gust = THREE.MathUtils.clamp(0.52 + 0.30 * Math.sin(t * 0.58) + 0.16 * Math.sin(t * 1.31 + 0.8), 0.08, 1);
-  crestRibbons.material.uniforms.uTime.value = t;
-  crestRibbons.material.uniforms.uGust.value = gust;
-  crestRibbons.material.uniforms.uDpr.value = DPR;
-  duneAudio.gust(gust, t);
-  const craftX = duneMarkers.home.x + Math.sin(t * 0.11) * 1450;
-  const craftZ = duneMarkers.home.z + Math.cos(t * 0.08) * 720;
-  duneMarkers.craft.position.set(craftX, DuneWorld.groundY(craftX, craftZ) + 1230 + Math.sin(t * 0.72) * 95, craftZ);
-  duneMarkers.craft.rotation.z = Math.sin(t * 0.36) * 0.035;
-  duneMarkers.leftFin.rotation.z = Math.sin(t * 2.4) * 0.22;
-  duneMarkers.rightFin.rotation.z = -Math.sin(t * 2.4 + 0.3) * 0.22;
-  const shadowX = craftX + 380, shadowZ = craftZ + 900;
-  duneMarkers.shadow.position.set(shadowX, DuneWorld.groundY(shadowX, shadowZ) + 5, shadowZ);
-  const elapsed = t - T_SHOT;
-  if (elapsed >= duneNextEvent) { duneEventStart = elapsed; duneNextEvent = elapsed + 40 + Math.random() * 50; }
-  const eventAge = elapsed - duneEventStart, eventActive = eventAge >= 0 && eventAge < 7;
-  const wormAge = elapsed - wormStart, wormActive = wormPoint && wormAge >= 0 && wormAge < 10;
-  const wake = wormActive && wormAge >= 2 && wormAge < 5;
-  const pulseAge = wake ? wormAge - 2 : eventAge;
-  const pulseDuration = wake ? 3 : 7;
-  if (wake) dunePulse.position.set(wormPoint.x, 0, wormPoint.z);
-  else dunePulse.position.set(0, 0, -15500);
-  dunePulse.material.uniforms.uProgress.value = Math.min(1, Math.max(0, pulseAge / pulseDuration));
-  dunePulse.material.uniforms.uEvent.value = wake ? Math.sin(Math.PI * (wormAge - 2) / 3) : eventActive ? Math.sin(Math.PI * eventAge / 7) : 0;
-  dunePulse.material.uniforms.uTime.value = t;
-  dunePulse.visible = DUNE_STAGE >= 3 && wallpaper === 'dune' && !duneLite && (wake || eventActive);
-  const rumble = wormActive && wormAge < 2 ? 1 - wormAge / 2 : 0;
-  sandDrift.material.uniforms.uBurst.value = rumble;
-  if (wormPoint) sandDrift.material.uniforms.uBurstAt.value.copy(wormPoint);
-  const creatureActive = DUNE_STAGE >= 6 && wallpaper === 'dune' && !duneLite && wormPoint && wormAge >= 5 && wormAge < 9;
-  leviathan.group.visible = !!creatureActive;
-  if (creatureActive) {
-    const emerge = THREE.MathUtils.clamp((wormAge - 5) / 4, 0, 1), travel = THREE.MathUtils.smoothstep(emerge, 0, 1);
-    const headZ = wormPoint.z - 16500 + travel * 16500;
-    leviathan.group.position.set(wormPoint.x, 0, headZ);
-    leviathan.plates.forEach((segment, i) => {
-      const x = wormPoint.x - i * 560 + Math.sin(t * 2.0 - i * 0.46) * (110 + i * 10);
-      const z = headZ + Math.sin(i * 0.35 + t * 0.42) * 620 - i * 78;
-      const envelope = Math.sin(Math.PI * emerge) * (1 - i / (leviathan.plates.length * 1.8));
-      segment.position.set(x - wormPoint.x, DuneWorld.groundY(x, z) + 60 + envelope * (430 + Math.sin(i * 0.72) * 90), z - headZ);
-      segment.rotation.set(Math.sin(t * 1.5 - i * 0.35) * 0.08, Math.PI * 0.5 + Math.sin(i * 0.23 + t * 0.5) * 0.05, Math.sin(t * 1.8 - i * 0.5) * 0.08);
-    });
-    leviathan.jaw.rotation.x = Math.sin((wormAge - 5) * 2.2) * 0.22;
-    if (!wormAudioPlayed && wormAge >= 5.05) { wormAudioPlayed = true; duneAudio.transient('worm'); }
-  }
-  if (!wormImpactPlayed && wormPoint && wormAge >= 8.5 && wormAge < 10) { wormImpactPlayed = true; duneAudio.transient('impact'); }
   finish.uniforms.uTime.value = t;
+  weather.update(t);
+  flags.update(t);
   for (const o of iconObjs) {
     const u = o.g.userData;
     o.g.position.y = u.base.y + Math.sin(t * 1.1 + u.phase) * u.bob + o.hover * o.lift;
@@ -692,9 +538,7 @@ let fxRenders = 0, shadowRenders = 0;
 function render(skipWorld) {
   if (!skipWorld) {
     hillSky.position.copy(camera.position);
-    sky.position.copy(camera.position);
     renderer.info.reset();
-    if (DUNE_STAGE >= 5 && wallpaper === 'dune' && !duneLite) updateFootprintTexture();
     if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; shadowRenders++; }
     if (hillWorld.visible && grass.visible && grassColorCache) grassColorCache.refresh();
     composer.render();
@@ -707,7 +551,7 @@ function renderOnce() { update(T_SHOT + (performance.now() - t0) / 1000); markFx
 // ------------------------------------------------------------------ pointer: 3D cursor, parallax, icon hover / select / open
 const ptr = { x: -1, y: -1, nx: 0, ny: 0, has: false, t: 0, moved: false, overUI: true, inside: false, touch: IS_TOUCH, down: null };
 stage.pointer = ptr;
-const UI_SEL = '.kz-win, #lite-switch, #dune-audio-toggle, #taskbar, .kz-menu, .kz-popup, .kz-balloon, .kz-screen, .kz-tip';
+const UI_SEL = '.kz-win, #lite-switch, #taskbar, .kz-menu, .kz-popup, .kz-balloon, .kz-screen, .kz-tip, #kz-crash';
 let holdCount = 0;          // > 0 while a window is being dragged/resized (camera eases to rest)
 function setHold(on) { holdCount = Math.max(0, holdCount + (on ? 1 : -1)); }
 function setCursorVisible(on) {
@@ -737,6 +581,18 @@ function pickIcon(x, y) {
   raycaster.setFromCamera(_ndc, camera);
   const hits = raycaster.intersectObjects(pickBoxes, false);
   return hits.length ? hits[0].object.userData.icon : null;
+}
+// the guestbook entry whose flag is under a screen point
+function pickFlag(x, y) {
+  _ndc.set(x / view.w * 2 - 1, -(y / view.h * 2 - 1));
+  raycaster.setFromCamera(_ndc, camera);
+  return flags.pick(raycaster);
+}
+let flagShown = null;
+function showFlag(entry, x, y) {
+  if (flagShown === entry) return;
+  flagShown = entry;
+  handlers.flagHover(entry, x, y);
 }
 let hovered = null;
 function setHover(o) {
@@ -778,12 +634,17 @@ function onDesktopDown(e) {
   }
 }
 function isDesktopTarget(t) { return t && !(t.closest && t.closest(UI_SEL)); }
-addEventListener('pointerdown', (e) => { if (isDesktopTarget(e.target)) { onDesktopDown(e); const point = bareSandPoint(e); if (DUNE_STAGE >= 7 && point) duneAudio.resume(); stampFootprint(e); noteWormTap(e, point); } });
+addEventListener('pointerdown', (e) => { if (isDesktopTarget(e.target)) onDesktopDown(e); });
 // Open after release so the click cannot land on the newly opened window.
 addEventListener('click', (e) => {
   const o = pressedIcon;
   pressedIcon = null;
   if (o && !longPressHandled && isDesktopTarget(e.target)) openIcon(o);
+  else if (!o && !longPressHandled && isDesktopTarget(e.target)) {
+    const entry = pickFlag(e.clientX, e.clientY);
+    if (ptr.touch) showFlag(entry, e.clientX, e.clientY); // a tap reads the flag, a mouse click opens the guestbook
+    else if (entry) handlers.openFlag();
+  }
   longPressHandled = false;
 });
 addEventListener('pointerup', () => clearTimeout(longPress));
@@ -842,58 +703,11 @@ stage.onFrame((now) => {
 });
 
 // ------------------------------------------------------------------ time of day (Day is the locked hero look)
-// Each preset crossfades the lighting, dusty sky, and sand palette while keeping the same dune geometry.
-const SKY_SUN0 = sky.material.uniforms.uSun.value.clone();
+// Each preset crossfades the lighting, sky, clouds and grass palette.
 const HILL_SKY_SUN0 = hillSky.material.uniforms.uSun.value.clone();
-const CLOUD_SUN0 = clouds[0].material.uniforms.uSun.value.clone();
 const HILL_CLOUD_SUN0 = hillClouds[0].material.uniforms.uSun.value.clone();
-const SAND_KEYS = ['uSandNear', 'uSandMid', 'uSandFar', 'uSandTrough'];
 const GRASS_KEYS = ['uG1', 'uG2', 'uG3', 'uG4'];
 const SKY_KEYS = ['uTop', 'uMid', 'uLow', 'uHor', 'uGround'];
-// stars (night) and a sun / moon disc with glow (sunset, night): tiny cost, hidden when not needed
-const stars = (() => {
-  const N = 2200, pos = new Float32Array(N * 3), aux = new Float32Array(N * 2), rng = W.mulberry32(99);
-  for (let i = 0; i < N; i++) {
-    const y = 0.02 + Math.pow(rng(), 0.8) * 0.98, a = rng() * Math.PI * 2, r = Math.sqrt(1 - y * y);
-    pos.set([Math.cos(a) * r * 50000, y * 50000, Math.sin(a) * r * 50000], i * 3);
-    aux.set([1.3 + rng() * rng() * 2.8, rng() * 6.28], i * 2);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('aux', new THREE.BufferAttribute(aux, 2));
-  const m = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
-    uniforms: { uOpacity: { value: 0 }, uTime: { value: 0 }, uDpr: { value: DPR } },
-    vertexShader: `attribute vec2 aux; uniform float uTime, uDpr; varying float vA;
-      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
-        float tw = 0.75 + 0.25 * sin(uTime * (1.3 + aux.y * 0.4) + aux.y * 9.0);
-        vA = tw * clamp(position.y / 9000.0, 0.0, 1.0); gl_PointSize = aux.x * uDpr; }`,
-    fragmentShader: `uniform float uOpacity; varying float vA;
-      void main(){ vec2 d = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.0, length(d));
-        gl_FragColor = vec4(vec3(0.85, 0.9, 1.0) * a * vA * uOpacity, 1.0); }`,
-  });
-  const p = new THREE.Points(g, m);
-  p.renderOrder = -9; p.frustumCulled = false; p.visible = false;
-  scene.add(p);
-  return p;
-})();
-const disc = (() => {
-  const m = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
-    uniforms: { uColor: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uOpacity: { value: 0 }, uCore: { value: 0.12 } },
-    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform vec3 uColor, uGlow; uniform float uOpacity, uCore; varying vec2 vUv;
-      void main(){ float r = length(vUv - 0.5) * 2.0;
-        float core = smoothstep(uCore, uCore - 0.012, r);
-        float glow = exp(-r * 5.5) * 0.9 + exp(-r * 18.0) * 0.6;
-        vec3 c = uColor * core * 2.2 + uGlow * glow * (1.0 - core);
-        gl_FragColor = vec4(c * uOpacity * smoothstep(1.0, 0.6, r), 1.0); }`,
-  });
-  const d = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m);
-  d.renderOrder = -9; d.frustumCulled = false; d.visible = false;
-  scene.add(d);
-  return d;
-})();
 const col = (hex) => new THREE.Color(hex);
 const pre = (hex) => W.preTone(hex, EXPOSURE);
 function readCloudState(list) {
@@ -904,19 +718,14 @@ function readCloudState(list) {
   };
 }
 function readState() {
-  const duneCloud = readCloudState(clouds), hillCloud = readCloudState(hillClouds);
+  const hillCloud = readCloudState(hillClouds);
   return {
     sunDir: SUN.clone(), sunColor: sun.color.clone(), sunI: sun.intensity,
     hemiSky: hemi.color.clone(), hemiGround: hemi.groundColor.clone(), hemiI: hemi.intensity,
     env: scene.environmentIntensity, exposure: renderer.toneMappingExposure, fog: scene.fog.color.clone(),
-    sky: Object.fromEntries(SKY_KEYS.map((k) => [k, sky.material.uniforms[k].value.clone()])), skySun: SKY_SUN0.clone(),
-    cloudLit: duneCloud.lit, cloudShade: duneCloud.shade, cloudHaze: duneCloud.haze, cloudSun: CLOUD_SUN0.clone(), cloudHazeAmt: duneCloud.hazeAmt,
-    sand: Object.fromEntries(SAND_KEYS.map((k) => [k, sandU[k].value.clone()])),
-    skyMoonColor: sky.material.uniforms.uMoonColor.value.clone(), skyMoonOpacity: sky.material.uniforms.uMoonOpacity.value,
     hillSky: Object.fromEntries(SKY_KEYS.map((k) => [k, hillSky.material.uniforms[k].value.clone()])), hillSkySun: HILL_SKY_SUN0.clone(),
     hillCloudLit: hillCloud.lit, hillCloudShade: hillCloud.shade, hillCloudHaze: hillCloud.haze, hillCloudSun: HILL_CLOUD_SUN0.clone(), hillCloudHazeAmt: hillCloud.hazeAmt,
     grass: Object.fromEntries(GRASS_KEYS.map((k) => [k, grassU[k].value.clone()])),
-    stars: 0, discOp: 0, discDir: SUN.clone(), discColor: new THREE.Color(0, 0, 0), discGlow: new THREE.Color(0, 0, 0), discSize: 9000, discCore: 0.12,
     fxColor: fxSun.color.clone(), fxI: fxSun.intensity,
   };
 }
@@ -925,20 +734,14 @@ function preset(o) {
   const b = readState();
   const dir = (v) => new THREE.Vector3(...v).normalize();
   const cloud = (v) => ({ lit: pre(v[0]), shade: pre(v[1]), haze: pre(v[2]) });
-  const hillCloud = cloud(o.classic.cloud), duneCloud = cloud(o.cloud);
+  const hillCloud = cloud(o.classic.cloud);
   return {
     ...b, sunDir: dir(o.sunDir), sunColor: col(o.sun), sunI: o.sunI, hemiSky: col(o.hemiSky), hemiGround: col(o.hemiGround), hemiI: o.hemiI,
     env: o.env, exposure: o.exposure, fog: pre(o.fog),
-    sky: Object.fromEntries(SKY_KEYS.map((k) => [k, pre(o.sky[k])])), skySun: dir(o.sunDir),
-    cloudLit: duneCloud.lit, cloudShade: duneCloud.shade, cloudHaze: duneCloud.haze, cloudSun: dir(o.cloudSun),
-    cloudHazeAmt: DAY.cloudHazeAmt.map((h) => Math.max(h, o.haze)),
-    sand: Object.fromEntries(SAND_KEYS.map((k, i) => [k, col(o.sand[i])])),
-    skyMoonColor: pre(o.moon), skyMoonOpacity: o.moonOpacity,
     hillSky: Object.fromEntries(SKY_KEYS.map((k) => [k, pre(o.classic.sky[k])])), hillSkySun: dir(o.classic.sunDir || o.sunDir),
     hillCloudLit: hillCloud.lit, hillCloudShade: hillCloud.shade, hillCloudHaze: hillCloud.haze, hillCloudSun: dir(o.classic.cloudSun),
     hillCloudHazeAmt: DAY.hillCloudHazeAmt.map((h) => Math.max(h, o.classic.haze)),
     grass: Object.fromEntries(GRASS_KEYS.map((k, i) => [k, col(o.classic.grass[i])])),
-    stars: o.stars, discOp: o.disc[0], discDir: dir(o.discDir || o.sunDir), discColor: col(o.disc[1]), discGlow: col(o.disc[2]), discSize: o.disc[3], discCore: o.disc[4],
     fxColor: col(o.fx[0]), fxI: o.fx[1],
   };
 }
@@ -946,104 +749,42 @@ const TOD = {
   day: DAY,
   sunset: preset({
     sunDir: [-0.18, 0.21, -0.96], sun: '#ffac6e', sunI: 3.9, hemiSky: '#c49ad2', hemiGround: '#4c3a1c', hemiI: 0.24, env: 0.12, exposure: 1.0,
-    fog: '#b87d67', sky: { uTop: '#45406e', uMid: '#796078', uLow: '#c98370', uHor: '#e3a77c', uGround: '#5e382f' },
-    cloud: ['#f0c090', '#8d5c68', '#e8a67e'], cloudSun: [-0.92, 0.18, 0.35], haze: 0.10,
-    sand: ['#f2c185', '#d98a4b', '#6e3324', '#3e1f22'], moon: '#f5ded1', moonOpacity: 0.34,
+    fog: '#b87d67',
     classic: {
       sunDir: [-0.36, 0.15, -0.92],
       sky: { uTop: '#1b2766', uMid: '#55479a', uLow: '#e2866b', uHor: '#ffc580', uGround: '#6b5331' },
       cloud: ['#ffd1a0', '#7c5a88', '#f2b08c'], cloudSun: [-0.92, 0.18, 0.35], haze: 0.10,
       grass: ['#2c6216', '#56982a', '#88b63a', '#c4bd52'],
     },
-    stars: 0.12, disc: [1, '#ffd27e', '#ff8a3c', 22000, 0.15], fx: ['#ffd6ae', 4.7],
+    fx: ['#ffd6ae', 4.7],
   }),
   night: preset({
     sunDir: [0.46, 0.44, -0.77], sun: '#a8bfff', sunI: 1.7, hemiSky: '#3b58a6', hemiGround: '#0b1910', hemiI: 0.32, env: 0.08, exposure: 1.06,
-    fog: '#26334b', sky: { uTop: '#101a36', uMid: '#253452', uLow: '#46556a', uHor: '#718094', uGround: '#283346' },
-    cloud: ['#9baabf', '#48566d', '#556177'], cloudSun: [0.62, 0.55, 0.55], haze: 0.18,
-    sand: ['#7f91a7', '#53657b', '#2b354c', '#151b2b'], moon: '#e4edff', moonOpacity: 0.96,
+    fog: '#26334b',
     classic: {
       sunDir: [0.46, 0.44, -0.77],
       sky: { uTop: '#02050f', uMid: '#071432', uLow: '#132755', uHor: '#223e6b', uGround: '#0d1913' },
       cloud: ['#7f91bb', '#1c2542', '#22325a'], cloudSun: [0.62, 0.55, 0.55], haze: 0.18,
       grass: ['#10331f', '#1f5634', '#317244', '#4c7d4e'],
     },
-    stars: 1, disc: [0.95, '#eef2ff', '#6f8fd8', 5200, 0.16], fx: ['#bccbff', 3.2],
+    fx: ['#bccbff', 3.2],
   }),
 };
 const liteSwitch = document.getElementById('lite-switch');
-const audioToggle = document.getElementById('dune-audio-toggle');
-const duneEffects = document.getElementById('dune-effects');
 const availableWallpapers = WALLPAPERS.filter((w) => !w.scope || w.scope === (MOBILE ? 'mobile' : 'desktop'));
 const defaultWallpaperId = availableWallpapers.find((w) => w.id === 'hill')?.id || availableWallpapers[0]?.id;
-let wallpaper = defaultWallpaperId, wallpaperTexture = null, wallpaperImageSource = null, duneLite = false;
-try { duneLite = localStorage.getItem('itzrick.duneLite') === '1'; } catch (_) {}
+let wallpaper = defaultWallpaperId, wallpaperTexture = null, wallpaperImageSource = null;
 function getWallpaper() { return wallpaper; }
-function syncDuneLite({ remember = true } = {}) {
-  sandU.uLite.value = duneLite ? 1 : 0;
-  sandU.uMotion.value = REDUCED_MOTION || duneLite ? 0 : 1;
-  sky.material.uniforms.uShimmer.value = REDUCED_MOTION || duneLite ? 0 : 1;
-  sandU.uFootprints.value = duneLite ? footprintBlank : footprintTargets[footprintFront].texture;
-  if (duneLite) footprintStamp = 0;
-  sandDrift.visible = DUNE_STAGE >= 3 && wallpaper === 'dune' && !duneLite;
-  crestRibbons.visible = DUNE_STAGE >= 3 && wallpaper === 'dune' && !duneLite;
-  dunePulse.visible = DUNE_STAGE >= 3 && wallpaper === 'dune' && !duneLite && dunePulse.material.uniforms.uEvent.value > 0.01;
-  duneMarkers.group.visible = DUNE_STAGE >= 4 && wallpaper === 'dune';
-  duneMarkers.shadow.visible = DUNE_STAGE >= 4 && wallpaper === 'dune';
-  duneEffects.hidden = DUNE_STAGE < 3 || wallpaper !== 'dune' || duneLite;
+function syncLiteSwitch() {
   const hillIsLite = wallpaper === 'hill-lite';
   liteSwitch.hidden = wallpaper !== 'hill' && !hillIsLite;
   liteSwitch.querySelector('span').textContent = hillIsLite ? 'Restore Classic Hill' : 'Laggy? Try LITE';
-  audioToggle.hidden = DUNE_STAGE < 7 || wallpaper !== 'dune';
-  audioToggle.textContent = duneAudio.getMuted() ? '♪ Sound off' : '♪ Sound on';
-  audioToggle.setAttribute('aria-label', duneAudio.getMuted() ? 'Unmute dune audio' : 'Mute dune audio');
-  if (remember) { try { localStorage.setItem('itzrick.duneLite', duneLite ? '1' : '0'); } catch (_) {} }
 }
-const footprintRaycaster = new THREE.Raycaster();
-const footprintNdc = new THREE.Vector2();
-function bareSandPoint(e) {
-  if (DUNE_STAGE < 5 || wallpaper !== 'dune' || duneLite || !isDesktopTarget(e.target) ||
-      e.target.closest?.('.label[data-icon],#dune-audio-toggle') || pickIcon(e.clientX, e.clientY)) return null;
-  footprintNdc.set(e.clientX / view.w * 2 - 1, -(e.clientY / view.h * 2 - 1));
-  footprintRaycaster.setFromCamera(footprintNdc, camera);
-  return footprintRaycaster.intersectObject(terrain, false)[0]?.point || null;
-}
-function stampFootprint(e) {
-  const point = bareSandPoint(e);
-  if (!point) return;
-  sandU.uFootWorld.value.set(point.x,point.z);
-  sandU.uFootTime.value = T_SHOT + (performance.now() - t0) / 1000;
-  footprintUv.set((point.x - FOOT_BOUNDS.x) / FOOT_BOUNDS.z, (point.z - FOOT_BOUNDS.y) / FOOT_BOUNDS.w);
-  footprintStamp = Math.max(footprintStamp, 0.62);
-}
-addEventListener('pointermove', stampFootprint, { passive: true });
-// Match image wallpapers to the viewport without distorting their aspect ratio.
+// Image wallpapers fill the whole screen without distortion: whatever does not fit is trimmed evenly from both sides.
 function fitWallpaper() {
   if (!wallpaperTexture || !wallpaperImageSource?.width || !wallpaperImageSource?.height) return;
   const image = wallpaperImageSource;
-  const choice = WALLPAPERS.find((item) => item.id === wallpaper);
   const imageAspect = image.width / image.height, screenAspect = view.w / view.h;
-  if (MOBILE && choice?.scope === 'mobile') {
-    const scale = Math.min(1.5, 1080 / Math.max(view.w, view.h));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(view.w * scale));
-    canvas.height = Math.max(1, Math.round(view.h * scale));
-    const context = canvas.getContext('2d');
-    const coverScale = Math.max(canvas.width / image.width, canvas.height / image.height);
-    const coverWidth = image.width * coverScale, coverHeight = image.height * coverScale;
-    context.fillStyle = '#17253b'; context.fillRect(0, 0, canvas.width, canvas.height);
-    context.filter = `blur(${Math.max(12, 20 * scale)}px)`;
-    context.drawImage(image, (canvas.width - coverWidth) / 2, (canvas.height - coverHeight) / 2, coverWidth, coverHeight);
-    context.filter = 'none';
-    context.fillStyle = 'rgba(8, 15, 29, .24)'; context.fillRect(0, 0, canvas.width, canvas.height);
-    const containScale = Math.min(canvas.width / image.width, canvas.height / image.height);
-    const containWidth = image.width * containScale, containHeight = image.height * containScale;
-    context.drawImage(image, (canvas.width - containWidth) / 2, (canvas.height - containHeight) / 2, containWidth, containHeight);
-    wallpaperTexture.image = canvas;
-    wallpaperTexture.repeat.set(1, 1); wallpaperTexture.offset.set(0, 0);
-    wallpaperTexture.needsUpdate = true;
-    return;
-  }
   wallpaperTexture.image = image;
   const x = Math.min(1, screenAspect / imageAspect), y = Math.min(1, imageAspect / screenAspect);
   wallpaperTexture.repeat.set(x, y); wallpaperTexture.offset.set((1 - x) / 2, (1 - y) / 2); wallpaperTexture.updateMatrix();
@@ -1053,7 +794,6 @@ const WALLPAPER_TOD = {
   'dusk-rail': 'sunset', 'cavern-glow': 'night', 'blue-pines': 'night', 'canopy-river': 'day',
 };
 function setWallpaper(id, { remember = true } = {}) {
-  if (id === 'mecha' || id === 'dune' || id === 'lite') id = defaultWallpaperId;
   if (!availableWallpapers.some((w) => w.id === id)) id = defaultWallpaperId;
   wallpaper = id;
   bloom.enabled = true;
@@ -1062,7 +802,8 @@ function setWallpaper(id, { remember = true } = {}) {
   for (const key of themeKeys) document.documentElement.style.removeProperty(key);
   for (const [key, value] of Object.entries(choice?.theme || {})) document.documentElement.style.setProperty(key, value);
   const hillWallpaper = id === 'hill' || id === 'hill-lite';
-  hillWorld.visible = hillWallpaper; duneWorld.visible = false;
+  hillWorld.visible = hillWallpaper;
+  flags.setVisible(hillWallpaper); weather.setHill(hillWallpaper);
   hillSky.visible = hillWallpaper; hillTerrain.visible = hillWallpaper; grass.visible = hillWallpaper;
   // Lite keeps the live hill with a sparse grass field.
   grass.count = id === 'hill' ? GRASS_COUNT : Math.max(1, Math.floor(GRASS_COUNT * 0.14));
@@ -1080,25 +821,19 @@ function setWallpaper(id, { remember = true } = {}) {
       source.addEventListener('load', () => { if (wallpaperTexture === activeTexture) { fitWallpaper(); activeTexture.needsUpdate = true; markFx(); } }, { once: true });
     } else if (!isCanvas) wallpaperTexture.needsUpdate = true;
   } else scene.background = null;
-  if (id !== 'dune') duneEffects.querySelectorAll('.sand-ripple').forEach((el) => el.remove());
-  syncDuneLite({ remember: false });
+  syncLiteSwitch();
   if (WALLPAPER_TOD[id]) setTimeOfDay(WALLPAPER_TOD[id]);
-  stars.visible = DUNE_STAGE >= 4 && id === 'dune' && todCur.stars > 0.002;
-  disc.visible = DUNE_STAGE >= 2 && id === 'dune' && todCur.discOp > 0.002;
   if (remember) { try { localStorage.setItem('itzrick.wallpaper', id); } catch (_) {} }
   markFx(); markShadow(); markCss();
   document.dispatchEvent(new CustomEvent('itzrick:wallpaper'));
 }
 liteSwitch.addEventListener('click', () => { Sound.play('click'); setWallpaper(wallpaper === 'hill-lite' ? 'hill' : 'hill-lite'); });
-audioToggle.addEventListener('click', () => { duneAudio.toggle(); syncDuneLite({ remember: false }); Sound.play('click'); });
-const _v = new THREE.Vector3();
-function applyCloudState(list, st, prefix = '') {
-  const key = (name) => prefix ? prefix + name[0].toUpperCase() + name.slice(1) : name;
-  list.forEach((c, i) => {
+function applyClouds(st) {
+  hillClouds.forEach((c, i) => {
     const u = c.material.uniforms;
-    u.uLit.value.copy(st[key('cloudLit')]); u.uShade.value.copy(st[key('cloudShade')]);
-    u.uHazeCol.value.copy(st[key('cloudHaze')]); u.uSun.value.copy(st[key('cloudSun')]);
-    u.uHaze.value = st[key('cloudHazeAmt')][i];
+    u.uLit.value.copy(st.hillCloudLit); u.uShade.value.copy(st.hillCloudShade);
+    u.uHazeCol.value.copy(st.hillCloudHaze); u.uSun.value.copy(st.hillCloudSun);
+    u.uHaze.value = st.hillCloudHazeAmt[i];
   });
 }
 function applyState(st) {
@@ -1106,26 +841,10 @@ function applyState(st) {
   sun.position.copy(sun.target.position).addScaledVector(st.sunDir, 6000);
   hemi.color.copy(st.hemiSky); hemi.groundColor.copy(st.hemiGround); hemi.intensity = st.hemiI;
   scene.environmentIntensity = st.env; renderer.toneMappingExposure = st.exposure; scene.fog.color.copy(st.fog);
-  for (const k of SKY_KEYS) { sky.material.uniforms[k].value.copy(st.sky[k]); hillSky.material.uniforms[k].value.copy(st.hillSky[k]); }
-  sky.material.uniforms.uSun.value.copy(st.skySun); hillSky.material.uniforms.uSun.value.copy(st.hillSkySun);
-  sky.material.uniforms.uMoonColor.value.copy(st.skyMoonColor); sky.material.uniforms.uMoonOpacity.value = st.skyMoonOpacity;
-  applyCloudState(clouds, st); applyCloudState(hillClouds, st, 'hill');
-  for (const k of SAND_KEYS) sandU[k].value.copy(st.sand[k]);
-  if (DUNE_STAGE === 1) {
-    const gray = DuneWorld.preTone('#777777', EXPOSURE);
-    for (const k of SKY_KEYS) sky.material.uniforms[k].value.copy(gray);
-    sky.material.uniforms.uMoonOpacity.value = 0;
-    sky.material.uniforms.uSun.value.set(0, -1, 0);
-    for (const k of SAND_KEYS) sandU[k].value.copy(gray);
-    sun.color.setRGB(1, 1, 1); sun.intensity = 1.8;
-    hemi.color.setRGB(0.65, 0.65, 0.65); hemi.groundColor.setRGB(0.34, 0.34, 0.34); hemi.intensity = 0.8;
-    scene.environmentIntensity = 0;
-  }
+  for (const k of SKY_KEYS) hillSky.material.uniforms[k].value.copy(st.hillSky[k]);
+  hillSky.material.uniforms.uSun.value.copy(st.hillSkySun);
+  applyClouds(st);
   for (const k of GRASS_KEYS) grassU[k].value.copy(st.grass[k]);
-  stars.material.uniforms.uOpacity.value = st.stars; stars.visible = DUNE_STAGE >= 4 && wallpaper === 'dune' && st.stars > 0.002;
-  const du = disc.material.uniforms;
-  du.uOpacity.value = st.discOp; du.uColor.value.copy(st.discColor); du.uGlow.value.copy(st.discGlow); du.uCore.value = st.discCore;
-  disc.visible = DUNE_STAGE >= 2 && wallpaper === 'dune' && st.discOp > 0.002; disc.userData.dir = st.discDir; disc.scale.setScalar(st.discSize);
   fxSun.color.copy(st.fxColor); fxSun.intensity = st.fxI;
   markShadow(); markFx();
 }
@@ -1134,20 +853,11 @@ function mixState(a, b, t, out) {
   out.sunDir.copy(a.sunDir).lerp(b.sunDir, t).normalize(); out.sunColor.copy(a.sunColor).lerp(b.sunColor, t); out.sunI = L(a.sunI, b.sunI);
   out.hemiSky.copy(a.hemiSky).lerp(b.hemiSky, t); out.hemiGround.copy(a.hemiGround).lerp(b.hemiGround, t); out.hemiI = L(a.hemiI, b.hemiI);
   out.env = L(a.env, b.env); out.exposure = L(a.exposure, b.exposure); out.fog.copy(a.fog).lerp(b.fog, t);
-  for (const k of SKY_KEYS) { out.sky[k].copy(a.sky[k]).lerp(b.sky[k], t); out.hillSky[k].copy(a.hillSky[k]).lerp(b.hillSky[k], t); }
-  out.skySun.copy(a.skySun).lerp(b.skySun, t).normalize(); out.hillSkySun.copy(a.hillSkySun).lerp(b.hillSkySun, t).normalize();
-  out.cloudLit.copy(a.cloudLit).lerp(b.cloudLit, t); out.cloudShade.copy(a.cloudShade).lerp(b.cloudShade, t); out.cloudHaze.copy(a.cloudHaze).lerp(b.cloudHaze, t);
-  out.cloudSun.copy(a.cloudSun).lerp(b.cloudSun, t).normalize(); out.cloudHazeAmt = a.cloudHazeAmt.map((h, i) => L(h, b.cloudHazeAmt[i]));
+  for (const k of SKY_KEYS) out.hillSky[k].copy(a.hillSky[k]).lerp(b.hillSky[k], t);
+  out.hillSkySun.copy(a.hillSkySun).lerp(b.hillSkySun, t).normalize();
   out.hillCloudLit.copy(a.hillCloudLit).lerp(b.hillCloudLit, t); out.hillCloudShade.copy(a.hillCloudShade).lerp(b.hillCloudShade, t); out.hillCloudHaze.copy(a.hillCloudHaze).lerp(b.hillCloudHaze, t);
   out.hillCloudSun.copy(a.hillCloudSun).lerp(b.hillCloudSun, t).normalize(); out.hillCloudHazeAmt = a.hillCloudHazeAmt.map((h, i) => L(h, b.hillCloudHazeAmt[i]));
-  for (const k of SAND_KEYS) out.sand[k].copy(a.sand[k]).lerp(b.sand[k], t);
   for (const k of GRASS_KEYS) out.grass[k].copy(a.grass[k]).lerp(b.grass[k], t);
-  out.skyMoonColor.copy(a.skyMoonColor).lerp(b.skyMoonColor, t); out.skyMoonOpacity = L(a.skyMoonOpacity, b.skyMoonOpacity);
-  out.stars = L(a.stars, b.stars);
-  const swap = a.discDir.distanceTo(b.discDir) > 0.01;
-  if (swap && t < 0.5) { out.discDir.copy(a.discDir); out.discColor.copy(a.discColor); out.discGlow.copy(a.discGlow); out.discSize = a.discSize; out.discCore = a.discCore; out.discOp = a.discOp * (1 - t * 2); }
-  else if (swap) { out.discDir.copy(b.discDir); out.discColor.copy(b.discColor); out.discGlow.copy(b.discGlow); out.discSize = b.discSize; out.discCore = b.discCore; out.discOp = b.discOp * (t * 2 - 1); }
-  else { out.discDir.copy(b.discDir); out.discColor.copy(a.discColor).lerp(b.discColor, t); out.discGlow.copy(a.discGlow).lerp(b.discGlow, t); out.discSize = L(a.discSize, b.discSize); out.discCore = L(a.discCore, b.discCore); out.discOp = L(a.discOp, b.discOp); }
   out.fxColor.copy(a.fxColor).lerp(b.fxColor, t); out.fxI = L(a.fxI, b.fxI);
   return out;
 }
@@ -1178,6 +888,7 @@ function setTimeOfDay(name, { instant = false, remember = true } = {}) {
   if (!TOD[name]) return;
   tod = name;
   document.documentElement.dataset.tod = name;
+  weather.setTime(name);
   (stage.todListeners || []).forEach((f) => f(name));
   if (remember) { try { localStorage.setItem('kz.tod', name); } catch (_) {} }
   if (instant || paused || SHOT) { todFrom = null; todTo = TOD[name]; applyState(TOD[name]); mixState(TOD[name], TOD[name], 1, todCur); return; }
@@ -1185,8 +896,6 @@ function setTimeOfDay(name, { instant = false, remember = true } = {}) {
   todTo = TOD[name]; todT0 = performance.now();
 }
 stage.onFrame((now) => {
-  stars.position.copy(camera.position); stars.material.uniforms.uTime.value = now / 1000; stars.material.uniforms.uDpr.value = DPR;
-  if (disc.visible) { disc.position.copy(camera.position).addScaledVector(disc.userData.dir, 45000); disc.quaternion.copy(camera.quaternion); }
   if (!todFrom) return;
   const t = Math.min(1, (now - todT0) / TOD_MS), e = t * t * (3 - 2 * t);
   if (t >= 1) { todFrom = null; applyState(todTo); mixState(todTo, todTo, 1, todCur); return; } // exact end values (Day == locked look)
@@ -1258,7 +967,7 @@ function trackFrame(now, dt) {
     const secs = Math.max(0.001, (now - stats.lastShow) / 1000);
     stats.el.textContent = Math.round(1000 / Math.max(avg, 0.001)) + ' fps · ' + avg.toFixed(1) + ' ms (p95 ' + p95.toFixed(1) + ')\n' +
       'DPR ' + DPR + ' · draws ' + renderer.info.render.calls + ' · tris ' + (renderer.info.render.triangles / 1e6).toFixed(2) + 'M\n' +
-      'shadow ' + ((shadowRenders - stats.sh0) / secs).toFixed(0) + '/s · fx ' + ((fxRenders - stats.fx0) / secs).toFixed(0) + '/s · dust ' + (DUNE_STAGE >= 3 && wallpaper === 'dune' && !duneLite ? DUST_COUNT : 0);
+      'shadow ' + ((shadowRenders - stats.sh0) / secs).toFixed(0) + '/s · fx ' + ((fxRenders - stats.fx0) / secs).toFixed(0) + '/s';
     stats.sh0 = shadowRenders; stats.fx0 = fxRenders; stats.lastShow = now;
   }
   window.__kzStats = stats;
@@ -1286,7 +995,7 @@ function loop(now) {
   // gentle mouse parallax over the desktop; eases back to the crisp rest pose when idle, over UI, or while working a window
   const idle = !ptr.has || now - ptr.t > 1500;
   const working = ptr.overUI || holdCount > 0 || wm.blocksParallax();
-  const k = (idle || working || ptr.touch || MOBILE) ? 0 : 1;
+  const k = (idle || working || ptr.touch || MOBILE || REDUCED_MOTION) ? 0 : 1;
   camTarget.set(REST_LIVE.x + ptr.nx * 36 * k, REST_LIVE.y - ptr.ny * 20 * k, REST_LIVE.z);
   const camMoving = camera.position.x !== camTarget.x || camera.position.y !== camTarget.y;
   if (camMoving) {
@@ -1295,10 +1004,6 @@ function loop(now) {
     if (camera.position.distanceTo(camTarget) < 0.05) camera.position.copy(camTarget);
     camera.updateMatrixWorld();
     markCss(); markFx();
-  }
-  if (!REDUCED_MOTION && wallpaper === 'dune' && wormPoint && wormStart >= 0) {
-    const age = (now - t0) / 1000 - wormStart, shake = age >= 0 && age < 2 ? (1 - age / 2) * 2.2 : 0;
-    if (shake > 0.01) { camera.position.x += Math.sin(now * 0.071) * shake; camera.position.y += Math.sin(now * 0.093) * shake * 0.55; camera.updateMatrixWorld(); markCss(); markFx(); }
   }
   // the 3D cursor follows the pointer on its own plane in front of the desktop (tip exactly under the pointer)
   if (ptr.has && (ptr.moved || camMoving) && cursor.visible) {
@@ -1310,7 +1015,11 @@ function loop(now) {
     fxSun.target.position.set(_hit.x - SUN.x * _hit.z / SUN.z, _hit.y - SUN.y * _hit.z / SUN.z, 0);
     fxSun.position.copy(fxSun.target.position).addScaledVector(SUN, 6000);
   }
-  if (ptr.moved || camMoving) setHover(ptr.has && !ptr.overUI && !ptr.touch ? pickIcon(ptr.x, ptr.y) : null);
+  if ((ptr.moved || camMoving) && !ptr.touch) {
+    const o = ptr.has && !ptr.overUI ? pickIcon(ptr.x, ptr.y) : null;
+    setHover(o);
+    showFlag(ptr.has && !ptr.overUI && !o ? pickFlag(ptr.x, ptr.y) : null, ptr.x, ptr.y);
+  }
   ptr.moved = false;
   // Where the hill is not seen, or need not move at full speed, it is not drawn:
   //  - a full-size window covers it (someone is watching a video or reading): nothing to draw at all
@@ -1351,7 +1060,7 @@ async function start() {
     savedWallpaper = defaultWallpaperId;
     try { localStorage.setItem('itzrick.wallpaper', savedWallpaper); } catch (_) {}
   }
-  if (params.has('worm')) { savedWallpaper = 'dune'; duneLite = false; }
+  if (window.__kzQuick) savedWallpaper = 'hill-lite'; // "Skip to résumé" was pressed while loading
   setWallpaper(savedWallpaper, { remember: false });
   setTimeOfDay(initialTimeOfDay(), { instant: true, remember: false });
   renderOnce();
@@ -1360,6 +1069,5 @@ async function start() {
     showDesktop() { setPaused(false); },
     hideDesktop() { setPaused(true); },
   });
-  if (params.has('worm')) setTimeout(() => wormDebugTrigger(), 900);
 }
 start();

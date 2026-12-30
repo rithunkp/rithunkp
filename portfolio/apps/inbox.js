@@ -398,6 +398,7 @@ export default {
     function levelClear() {
       const bonus = 100 * (level + 1);
       score += bonus; commitBest();
+      ctx.achieve('inbox');
       balls = []; caps = []; fx.coffee = 0; fx.snooze = 0; combo = 0;
       const cols = ['#ffd96a', '#8fc7ff', '#a4e592', '#e9513a', '#ffffff', '#6b5bdc'];
       for (let i = 0; i < 70; i++) parts.push({ x: WALL + Math.random() * (W - WALL * 2), y: TOP + Math.random() * 40, vx: (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 60, c: cols[i % cols.length], t: 0, life: 0.9 + Math.random() * 0.9 });

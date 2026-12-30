@@ -47,7 +47,7 @@ export default {
         { label: '&Refresh', shortcut: 'F5', action: () => render() },
       ] },
       { label: 'F&avorites', items: [
-        { label: 'My Résume', action: () => ctx.openApp('resume') },
+        { label: 'My Résumé', action: () => ctx.openApp('resume') },
         { label: 'Contact Me', action: () => ctx.openApp('contact') },
         { sep: true },
         ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ label: '', hidden: () => !all[i], dynamic: i })),
@@ -83,7 +83,7 @@ export default {
 
     const boxTasks = sideBox({ title: 'Project Tasks', items: [] });
     const boxPlaces = sideBox({ title: 'Other Places', items: [
-      { icon: 'doc', label: 'My Résume', action: () => ctx.openApp('resume') },
+      { icon: 'doc', label: 'My Résumé', action: () => ctx.openApp('resume') },
       { icon: 'mail', label: 'Contact Me', action: () => ctx.openApp('contact') },
       { icon: 'person', label: 'About Me', action: () => ctx.openApp('about') },
     ] });
@@ -98,7 +98,7 @@ export default {
     function shown() {
       const q = query.trim().toLowerCase();
       return all.filter((p) => (loc === null || (p.category || 'Other') === loc)
-        && (!q || [p.title, p.category, p.year, p.description].join(' ').toLowerCase().includes(q)));
+        && (!q || [p.title, p.category, p.year, p.award, p.description].join(' ').toLowerCase().includes(q)));
     }
     function groups(list) {
       const m = new Map();
@@ -140,14 +140,14 @@ export default {
           h('span', { class: 'pj-c pj-c-name' }, h('span', { html: iconSVG(TYPE_ICON[t], 16) }), h('span', { class: 'pj-name', text: p.title })),
           h('span', { class: 'pj-c', text: p.category || 'Other' }),
           h('span', { class: 'pj-c', text: p.year || '' }),
-          h('span', { class: 'pj-c', text: TYPE_LABEL[t] }));
+          h('span', { class: 'pj-c', text: p.award || '' }));
       }
       return h('div', { ...common, class: common.class + ' pj-tile' },
-        h('span', { class: 'pj-frame' }, thumbEl(p, 96, 72), h('span', { class: 'pj-badge', html: iconSVG(TYPE_ICON[t], 16) })),
+        h('span', { class: 'pj-frame' }, thumbEl(p, 112, 70), t === 'page' ? null : h('span', { class: 'pj-badge', html: iconSVG(TYPE_ICON[t], 16) })),
         h('span', { class: 'pj-meta' },
           h('span', { class: 'pj-name', text: p.title }),
           h('span', { class: 'pj-sub', text: [p.category || 'Other', p.year].filter(Boolean).join(' · ') }),
-          h('span', { class: 'pj-sub', text: TYPE_LABEL[t] })));
+          p.award ? h('span', { class: 'pj-award', text: `★ ${p.award}` }) : null));
     }
     function render() {
       tools.btns.back.disabled = !back.length;
@@ -166,7 +166,7 @@ export default {
         main.append(h('p', { class: 'pj-empty', text: query ? `No projects match "${query.trim()}".` : 'This folder is empty.' }));
       } else if (view === 'list') {
         main.append(h('div', { class: 'pj-head', role: 'presentation' },
-          ...['Name', 'Category', 'Year', 'Type'].map((c) => h('span', { class: 'pj-c', text: c }))));
+          ...['Name', 'Category', 'Year', 'Award'].map((c) => h('span', { class: 'pj-c', text: c }))));
         [...groups(list).values()].flat().forEach((p) => main.append(itemEl(p)));
       } else {
         for (const [cat, items] of groups(list)) {
@@ -195,6 +195,7 @@ export default {
         body.append(
           h('b', { class: 'pj-d-title', text: p.title }),
           h('span', { class: 'pj-d-line', text: [p.category, p.year].filter(Boolean).join(' · ') }),
+          p.award ? h('span', { class: 'pj-award', text: `★ ${p.award}` }) : null,
           p.description ? h('p', { class: 'pj-d-desc', text: p.description }) : null,
           h('span', { class: 'pj-d-line dim', text: `${TYPE_LABEL[t]}. ${OPENS_IN[t]}.` }));
       } else {

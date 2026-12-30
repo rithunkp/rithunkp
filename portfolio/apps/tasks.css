@@ -1,0 +1,18 @@
+/* Task Manager. Scoped under .app-tasks */
+.app-tasks{display:flex;flex-direction:column;min-height:0;background:#ece9d8;font:12px Tahoma,Verdana,sans-serif;color:#000}
+.app-tasks .tm-tabs{flex:none;display:flex;gap:2px;padding:8px 8px 0}
+.app-tasks .tm-tab{padding:5px 10px 6px;border:1px solid #919b9c;border-bottom:0;border-radius:3px 3px 0 0;background:linear-gradient(#fff,#ecebe6);font:12px Tahoma,Verdana,sans-serif;color:#000;cursor:inherit}
+.app-tasks .tm-tab[aria-selected=true]{position:relative;top:1px;border-top:3px solid #c8752a;padding-top:3px;background:#fcfcfe}
+.app-tasks .tm-tab:focus-visible,.app-tasks .tm-table tr:focus-visible{outline:1px dotted #000;outline-offset:-3px}
+.app-tasks .tm-panel{flex:1;min-height:0;overflow:auto;margin:0 8px;border:1px solid #919b9c;background:#fcfcfe;outline:none}
+.app-tasks .tm-table{width:100%}
+.app-tasks .tm-table th{position:sticky;top:0}
+.app-tasks .tm-table td{height:21px;max-width:190px}
+.app-tasks .tm-table td:nth-child(n+3),.app-tasks .tm-table th:nth-child(n+3){text-align:right}
+.app-tasks .tm-table .selected td{background:#93602e;color:#fff}
+.app-tasks .tm-actions{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:7px;min-height:42px;padding:7px 8px}
+.app-tasks .tm-hint{flex:1;color:#5b5a52;font-size:11px}
+.app-tasks .tm-graph{margin:10px}
+.app-tasks .tm-graph canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:1px solid #7f7b6c}
+.app-tasks .tm-graph b{display:block;margin-top:5px;font:14px "Pixelify Sans",Consolas,monospace}
+@media(max-width:480px){.app-tasks .tm-table td,.app-tasks .tm-table th{padding-left:6px;padding-right:6px}.app-tasks .tm-table td{height:30px}.app-tasks .tm-table td:nth-child(2):nth-last-child(3),.app-tasks .tm-table th:nth-child(2):nth-last-child(3){display:none}}

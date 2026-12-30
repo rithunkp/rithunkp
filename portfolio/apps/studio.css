@@ -30,3 +30,9 @@
 
 .wallpaper-swatch.atlas{background-color:#20353e;background-size:cover;background-position:center}
 .vault-caption{color:#5c4c3d;font-size:12px;line-height:1.4}
+.vault-ach{cursor:default;opacity:.62;background:#ece5d8}
+.vault-ach img{filter:grayscale(1)}
+.vault-ach.got{opacity:1;background:#fff6df;border-color:#c8893a}
+.vault-ach.got.rare{background:#f6e6fb;border-color:#8e4fa6}
+.vault-ach.got img{filter:none}
+.vault-ach strong{font:17px/1.15 "Pixelify Sans",Consolas,monospace}

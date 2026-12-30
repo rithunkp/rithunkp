@@ -78,7 +78,7 @@
 }
 
 /* Rithun portrait */
-.app-about .ab-avatar{background:#b98b54 url("../pfp.png") center/cover no-repeat}
+.app-about .ab-avatar{background:#b98b54 url("../pfp.webp") center/cover no-repeat}
 .app-about .ab-avatar canvas{visibility:hidden}
 
 .app-about .ab-head{background:linear-gradient(145deg,#ad773e,#73431f)}

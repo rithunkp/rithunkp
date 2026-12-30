@@ -161,7 +161,7 @@ $('#logon-form').addEventListener('submit', async (e) => {
 
 async function logoff() {
   if (isDirty() && !(await confirmBox('You have unsaved changes. Log off anyway and lose them?', 'Log off', { title: 'Log Off Rithun XP' }))) return;
-  await api('/api/admin/logout', { method: 'POST', json: {} });
+  await api('/api/admin/session', { method: 'DELETE' });
   site = null; savedJson = '';
   markDirty();
   showLogon();
@@ -195,7 +195,7 @@ function normalizeLocal(d) {
       featured: s.featured || '',
     },
     projects: (d.projects || []).map((p) => ({
-      id: p.id || '', title: p.title || '', category: p.category || '', year: p.year || '', description: p.description || '',
+      id: p.id || '', title: p.title || '', category: p.category || '', year: p.year || '', award: p.award || '', description: p.description || '',
       url: p.url || '', type: p.type || 'page', cover: p.cover || '', visible: p.visible !== false,
     })),
   };
@@ -233,11 +233,11 @@ function fillSettings() {
   fillFeatured();
   spotifyHint();
 }
-// The PC always opens the résume at startup.
+// The PC always opens the résumé at startup.
 function fillFeatured() {
   const sel = $('#st-featured');
   if (!sel || !site) return;
-  sel.replaceChildren(el('option', { value: '' }, 'My Résume'));
+  sel.replaceChildren(el('option', { value: '' }, 'My Résumé'));
   sel.value = '';
   sel.disabled = true;
 }
@@ -291,7 +291,7 @@ function renderList() {
         el('div', { class: 'p-title' }, p.title || '(untitled)'),
         el('div', { class: 'p-meta' },
           el('span', { class: 'tag ' + p.type }, p.type),
-          [p.category, p.year, providerName(p.url)].filter(Boolean).join(' · ')),
+          [p.category, p.year, p.award, providerName(p.url)].filter(Boolean).join(' · ')),
         el('div', { class: 'p-addr' }, FAKE_HOST + p.id)),
       el('label', { class: 'p-vis' }, vis, 'Visible'),
       el('div', { class: 'p-acts' },
@@ -381,11 +381,12 @@ function uniqueSlug(base, exceptIndex) {
 }
 
 function openProject(index = -1) {
-  const p = index >= 0 ? site.projects[index] : { id: '', title: '', category: '', year: String(new Date().getFullYear()), description: '', url: '', type: '', cover: '', visible: true };
+  const p = index >= 0 ? site.projects[index] : { id: '', title: '', category: '', year: String(new Date().getFullYear()), award: '', description: '', url: '', type: '', cover: '', visible: true };
   pd = { index, slugTouched: index >= 0, prefill: {}, lastLookup: index >= 0 ? normalizeUrl(p.url) : '', previewUrl: '' };
   $('#pd-title').textContent = index >= 0 ? `Edit project: ${p.title}` : 'Add project';
   const f = pdForm.elements;
   f.url.value = p.url; f.title.value = p.title; f.category.value = p.category; f.year.value = p.year;
+  f.award.value = p.award;
   f.description.value = p.description; f.cover.value = p.cover; f.id.value = p.id;
   f.type.value = index >= 0 ? p.type : ''; f.visible.checked = p.visible !== false;
   $('#pd-err').textContent = '';
@@ -508,7 +509,7 @@ pdForm.addEventListener('submit', (e) => {
   if (errs.length) { $('#pd-err').textContent = errs.join(' '); return; }
   const id = uniqueSlug(slugify(f.id.value) || slugify(title), pd.index);
   const p = {
-    id, title, category: f.category.value.trim(), year: f.year.value.trim(), description: f.description.value.trim(),
+    id, title, category: f.category.value.trim(), year: f.year.value.trim(), award: f.award.value.trim(), description: f.description.value.trim(),
     url, type: f.type.value || detectType(url), cover, visible: f.visible.checked,
   };
   if (pd.index >= 0) site.projects[pd.index] = p;
@@ -546,7 +547,7 @@ function liveOk({ status, data }, errEl) {
 const LINK_ORIGIN = location.origin;
 const linkUrl = (slug) => `${LINK_ORIGIN}/hi/${slug}`;
 const NOTE_MAX = 26;
-const OPEN_FIXED = [['', 'Nothing, just the desktop'], ['resume', 'My Résume'], ['projects', 'My Projects'], ['contact', 'Contact Me'], ['about', 'About Me'], ['music', 'My Music'], ['guestbook', 'Guestbook']];
+const OPEN_FIXED = [['', 'Nothing, just the desktop'], ['resume', 'My Résumé'], ['projects', 'My Projects'], ['contact', 'Contact Me'], ['about', 'About Me'], ['music', 'My Music'], ['guestbook', 'Guestbook']];
 const lkForm = $('#lk-form');
 let links = [];
 let linkStats = new Map(); // slug -> { opens, lastTs, zoomed }
@@ -678,10 +679,12 @@ function renderGuestbook() {
       el('div', { class: 'v-main' },
         el('div', { class: 'v-title' },
           el('span', { class: 'tag ' + st }, st === 'wait' ? 'Waiting' : st === 'shown' ? 'On the site' : 'Hidden'),
+          e.flag ? el('span', { class: 'tag shown' }, '⚑ On the hill') : null,
           e.name, e.from ? `, ${e.from}` : ''),
         el('p', { class: 'v-msg' }, e.msg),
         el('div', { class: 'v-meta' }, dateTime(e.ts))),
       el('div', { class: 'v-acts' },
+        e.ok ? act(e.flag ? 'Take flag down' : 'Plant flag', e.flag ? 'unflag' : 'flag', e.flag ? '' : ' default') : null,
         e.ok ? act('Hide', 'hide') : act('Approve', 'approve', ' default'),
         st === 'wait' ? act('Hide', 'hide') : null,
         act('Delete', 'delete', ' danger')),
@@ -714,7 +717,7 @@ $('#gb-auto').addEventListener('change', (e) => {
 const APP_LABELS = {
   about: 'About Me', resume: 'Resume', projects: 'Projects', browser: 'Explorer', media: 'Media Player', contact: 'Contact', music: 'Music',
   notepad: 'Notepad', recycle: 'Recycle Bin', paint: 'Paint', mines: 'Mines', solitaire: 'Solitaire', guestbook: 'Guestbook',
-  games: 'Games', welcome: 'Welcome', display: 'Display', lightbox: 'Photo viewer', fastlane: 'Fast lane', 'cv-download': 'CV download',
+  games: 'Games', welcome: 'Welcome', display: 'Display', messenger: 'Ask Rithun', tasks: 'Task Manager', lightbox: 'Photo viewer', fastlane: 'Fast lane', 'cv-download': 'CV download',
 };
 let regionNames = null;
 try { regionNames = new Intl.DisplayNames([], { type: 'region' }); } catch { regionNames = null; }

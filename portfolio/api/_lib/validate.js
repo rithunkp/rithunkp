@@ -4,7 +4,7 @@ import { normalizeUrl, toEmbedUrl, detectType, slugify, spotifyPlaylistId } from
 export const LIMITS = {
   displayName: 80, nickname: 40, role: 200, location: 120, about: 4000,
   contactEmail: 254, url: 2048,
-  title: 140, category: 60, year: 12, description: 1200, id: 60,
+  title: 140, category: 60, year: 12, award: 40, description: 1200, id: 60,
   projects: 200,
 };
 export const TYPES = ['page', 'video', 'image'];
@@ -79,6 +79,8 @@ export function validateSite(input) {
     if (category.length > LIMITS.category) errors.push(`${label}.category is too long (max ${LIMITS.category})`);
     const year = clean(p.year);
     if (year.length > LIMITS.year) errors.push(`${label}.year is too long (max ${LIMITS.year})`);
+    const award = clean(p.award);
+    if (award.length > LIMITS.award) errors.push(`${label}.award is too long (max ${LIMITS.award})`);
     const description = clean(p.description, true);
     if (description.length > LIMITS.description) errors.push(`${label}.description is too long (max ${LIMITS.description})`);
 
@@ -104,7 +106,7 @@ export function validateSite(input) {
     seen.add(id);
 
     projects.push({
-      id, title, category, year, description, url, type,
+      id, title, category, year, award, description, url, type,
       cover, visible: p.visible === undefined ? true : p.visible === true,
     });
   });

@@ -43,3 +43,8 @@ select{border:1px solid var(--line);background:#fffdf6;color:var(--ink);padding:
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 body[data-project="swaram"]{--accent:#35665d;--bright:#a2c4b6}
+
+/* Only when the page is opened by itself, not inside ITZRICK Explorer */
+.desk-link{margin:0 0 16px;font-size:13px}
+.desk-link a{color:var(--accent);font-weight:bold}
+.framed .desk-link{display:none}

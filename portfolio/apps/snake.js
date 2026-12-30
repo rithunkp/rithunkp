@@ -364,6 +364,7 @@ export default {
       steps++;
       if (grow) {
         score += APPLE_PTS; eaten++;
+        if (eaten === 15) ctx.achieve('snake');
         floaters.push({ x: nx, y: ny, text: '+' + APPLE_PTS, t0: clock, gold: false });
         sound('click');
         apple = null; apple = freeCell();

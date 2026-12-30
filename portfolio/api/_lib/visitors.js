@@ -19,7 +19,7 @@ export const OPEN_TARGETS = ['', 'resume', 'projects', 'contact', 'about', 'musi
 const APP_IDS = new Set([
   'about', 'resume', 'projects', 'browser', 'media', 'contact', 'music', 'notepad', 'recycle', 'paint',
   'mines', 'solitaire', 'guestbook', 'games', 'welcome', 'display',
-  'lightbox', 'fastlane', 'cv-download', 'github', 'vault', 'wallpaper', 'system', 'recruiter',
+  'lightbox', 'fastlane', 'cv-download', 'github', 'vault', 'wallpaper', 'system', 'recruiter', 'messenger', 'tasks',
 ]);
 const PROJECT_RE = /^project:[a-z0-9][a-z0-9-]{0,59}$/;
 export const isAppId = (v) => typeof v === 'string' && (APP_IDS.has(v) || PROJECT_RE.test(v));
@@ -64,7 +64,7 @@ export function ipHash(req) {
 }
 
 /** Public shape of a guestbook entry (no ipHash, no moderation state). */
-export const publicEntry = (e) => ({ id: e.id, name: e.name, from: e.from || '', msg: e.msg, ts: e.ts });
+export const publicEntry = (e) => ({ id: e.id, name: e.name, from: e.from || '', msg: e.msg, ts: e.ts, flag: e.flag === true });
 /** Admin shape of a guestbook entry (everything except ipHash). */
 export const adminEntry = (e) => ({ ...publicEntry(e), ok: e.ok === true, hidden: e.hidden === true });
 
