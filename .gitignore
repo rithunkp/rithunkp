@@ -1,0 +1,7 @@
+.vercel/
+.env*
+node_modules/
+dev/.data/
+ADMIN-PASSWORD.txt
+portfolio.zip
+portfolio-updated.zip
