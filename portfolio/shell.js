@@ -877,7 +877,7 @@ You can also enter a program name directly.
       frames.sort((a, b) => a - b);
       if (frames[frames.length >> 1] < 34) return;
       store.set('kz.liteTip', '1');
-      balloon('Running slowly?', 'Click here for the Lite hill: the same view with less grass to draw.', () => stage.setWallpaper('hill-lite'));
+      balloon('Running slowly?', 'Try the Lite version', () => stage.setWallpaper('hill-lite'));
     });
   }
   function enterDesktop({ deep } = {}) {
